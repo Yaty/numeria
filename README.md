@@ -38,7 +38,7 @@ Le mot de passe est `motdepasse-demo`.
 ## En ligne (POC)
 
 https://6d8e9ca0-38f3-4381-9624-9f1bbeb3df76.pub.instances.scw.cloud — instance Scaleway STARDUST1-S à Varsovie
-(`pl-waw-2`, projet « Ludortho »), **hors HDS** : bandeau « version de test », patients fictifs uniquement.
+(`pl-waw-2`, projet « RL »), **hors HDS** : bandeau « version de test », patients fictifs uniquement.
 
 - Mettre à jour : `cd portail && bin/deployer` (Kamal ; secrets dans `portail/.env.production`, non versionné,
   modèle `.env.production.exemple`).
