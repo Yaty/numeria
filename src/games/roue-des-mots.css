@@ -272,3 +272,23 @@
   .rdm-choice { min-height: 92px; }
   .rdm-choice-emoji { font-size: 2.5rem; }
 }
+
+/* ——— Niveau 5 : le verbe écrit au centre ——— */
+.rdm-hub-word {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  padding: 0 8px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .rdm-hub-word { font-size: 1.25rem; }
+}

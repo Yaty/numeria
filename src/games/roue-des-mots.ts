@@ -15,6 +15,8 @@
  * Niveau 3 : devinette, 4 images de groupes différents ; le groupe est donné en dernier.
  * Niveau 4 : devinette fine, 4 images du même groupe (fraise, cerise, pomme…) ; il faut
  *            les traits distinctifs. Le groupe est donné en premier.
+ * Niveau 5 : les verbes (démarche inspirée de VNeST). Le verbe écrit au centre ; autour :
+ *            qui peut le faire, ce qu'on peut faire (verbes transitifs), où, avec quoi.
  *
  * Une seule tentative par question (sinon on trouve en touchant tout) : une erreur clôt
  * la question et montre la bonne réponse. Réussi = aucune erreur dans la roue, ou la
@@ -24,10 +26,10 @@
 import { shuffle } from '../core/random';
 import { quizGame, typo, type QuizGame, type QuizItem } from '../portal/quiz';
 import { h } from '../ui/dom';
-import { ASSOCIATIONS, GROUPS, POOLS, THINGS, familyOf, type Feature, type FeatureAxis, type GroupId, type Thing } from '../data/roue-des-mots';
+import { ASSOCIATIONS, GROUPS, POOLS, THINGS, VERB_POOLS, VERBS, familyOf, type Feature, type FeatureAxis, type GroupId, type Thing, type Verb, type VerbAxis } from '../data/roue-des-mots';
 import './roue-des-mots.css';
 
-export type Level = 1 | 2 | 3 | 4;
+export type Level = 1 | 2 | 3 | 4 | 5;
 export type Axis = 'groupe' | FeatureAxis;
 
 export const AXES: readonly Axis[] = ['groupe', 'fonction', 'lieu', 'description', 'association'];
@@ -72,7 +74,7 @@ export function question(x: Thing, axis: Axis): string {
     case 'fonction':
       if (fam === 'animal' || fam === 'vehicule') return `Qu’est-ce qu’${pr} fait ?`;
       if (fam === 'aliment') return `Comment on ${le(x)} mange ?`;
-      if (fam === 'vetement') return 'À quoi ça sert ?';
+      if (fam === 'vetement' || fam === 'corps') return 'À quoi ça sert ?';
       return 'Comment on s’en sert ?';
     case 'lieu':
       if (fam === 'vehicule') return `Où on peut ${le(x)} voir ?`;
@@ -109,7 +111,7 @@ export function clueText(x: Thing, axis: Axis, id: string): string {
     case 'fonction':
       if (fam === 'animal' || fam === 'vehicule') return `${il(x)} ${w}.`;
       if (fam === 'aliment') return `On ${le(x)} mange ${w}.`;
-      if (fam === 'vetement') return `Ça sert ${w}.`;
+      if (fam === 'vetement' || fam === 'corps') return `Ça sert ${w}.`;
       return `On s’en sert ${w}.`;
     case 'lieu':
       return `${place(x, f)}.`;
@@ -160,7 +162,10 @@ export function distinguishable(x: Thing, d: Thing): boolean {
 // ——— Construction des items ———
 
 export interface Panel {
-  axis: Axis;
+  axis: Axis | VerbAxis;
+  /** Emplacement dans la roue (couleur et place à l'écran). */
+  slot: Axis;
+  icon: string;
   question: string;
   options: { id: string; text: string; emoji?: string; correct: boolean }[];
   /** Nombre de bonnes réponses à trouver. */
@@ -193,6 +198,8 @@ export function buildWheel(x: Thing, level: 1 | 2, rng: () => number): Panel[] {
     });
     return {
       axis,
+      slot: axis,
+      icon: AXIS_ICON[axis],
       question: question(x, axis),
       options: shuffle(rng, [...right.slice(0, need).map((id) => opt(id, true)), ...wrong.map((id) => opt(id, false))]),
       need,
@@ -241,35 +248,115 @@ export function buildRiddle(x: Thing, level: 3 | 4, rng: () => number): Riddle {
   return { clues, choices: shuffle(rng, [x, ...others]) };
 }
 
+// ——— Niveau 5 : les verbes ———
+
+export const VERB_AXES: readonly VerbAxis[] = ['qui', 'quoi', 'lieu', 'avec'];
+
+/** Place et couleur de chaque question dans la roue. */
+const VERB_SLOT: Record<VerbAxis, Axis> = { qui: 'groupe', quoi: 'fonction', lieu: 'lieu', avec: 'description' };
+const VERB_ICON: Record<VerbAxis, string> = { qui: '🧑', quoi: '📦', lieu: '📍', avec: '🛠️' };
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+export function verbQuestion(verb: Verb, axis: VerbAxis): string {
+  switch (axis) {
+    case 'qui':
+      return `Qui peut ${verb.inf} ?`;
+    case 'quoi':
+      return `Qu’est-ce qu’on peut ${verb.inf} ?`;
+    case 'lieu':
+      return `Où peut-on ${verb.inf} ?`;
+    case 'avec':
+      return `Avec quoi peut-on ${verb.inf} ?`;
+  }
+}
+
+/** Phrase juste pour une bonne réponse (récapitulatif). */
+export function verbSentence(verb: Verb, axis: VerbAxis, id: string): string {
+  const label = VERB_POOLS[axis][id].label;
+  switch (axis) {
+    case 'qui':
+      return `${cap(label)} peut ${verb.inf}.`;
+    case 'quoi':
+    case 'lieu':
+      return `On peut ${verb.inf} ${label}.`;
+    case 'avec':
+      return `On peut ${verb.inf} avec ${label}.`;
+  }
+}
+
+/** Les axes d'un verbe : « quoi » seulement pour un verbe transitif renseigné. */
+export const verbAxesOf = (verb: Verb): VerbAxis[] => VERB_AXES.filter((a) => verb[a] && (a !== 'quoi' || verb.transitif));
+
+const verbKey = (verb: Verb) => `roue:5:${verb.id}`;
+
+export function pickVerb(rng: () => number, recent: readonly string[]): Verb {
+  const fresh = VERBS.filter((v) => !recent.includes(verbKey(v)));
+  const pool = fresh.length ? fresh : VERBS;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+/** 4 propositions par question ; 2 bonnes réponses pour « qui » et « où » quand il y en a assez. */
+export function buildVerbWheel(verb: Verb, rng: () => number): Panel[] {
+  return verbAxesOf(verb).map((axis) => {
+    const { oui, non } = verb[axis]!;
+    const right = shuffle(rng, oui);
+    const several = right.length >= 2 && (axis === 'qui' || axis === 'lieu' || rng() < 0.5);
+    const need = several ? 2 : 1;
+    const wrong = shuffle(rng, non).slice(0, 4 - need);
+    const opt = (id: string, correct: boolean) => ({ id, text: VERB_POOLS[axis][id].label, emoji: VERB_POOLS[axis][id].emoji, correct });
+    return {
+      axis,
+      slot: VERB_SLOT[axis],
+      icon: VERB_ICON[axis],
+      question: verbQuestion(verb, axis),
+      options: shuffle(rng, [...right.slice(0, need).map((id) => opt(id, true)), ...wrong.map((id) => opt(id, false))]),
+      need,
+    };
+  });
+}
+
+const verbRecap = (verb: Verb, panels: Panel[]) =>
+  [`${cap(verb.inf)} :`, ...panels.flatMap((p) => p.options.filter((o) => o.correct).map((o) => verbSentence(verb, p.axis as VerbAxis, o.id)))].join(' ');
+
 // ——— Rendu ———
 // Une seule tentative par question : une erreur clôt la question et montre la bonne
 // réponse, pour qu'on ne puisse pas trouver en essayant tout.
 
 /** Récapitulatif des bons traits, en phrases, montré après une erreur. */
 const recap = (x: Thing, panels: Panel[]) =>
-  [`C’est ${nameOf(x)}.`, ...panels.flatMap((p) => p.options.filter((o) => o.correct).map((o) => clueText(x, p.axis, o.id)))].join(' ');
+  [`C’est ${nameOf(x)}.`, ...panels.flatMap((p) => p.options.filter((o) => o.correct).map((o) => clueText(x, p.axis as Axis, o.id)))].join(' ');
 
-function renderWheel(x: Thing, panels: Panel[]) {
+/** Le centre de la roue : une image à nommer (niveaux 1-2) ou un verbe écrit (niveau 5). */
+type Hub = { emoji: string; name: string } | { word: string };
+
+function renderWheel(hub: Hub, panels: Panel[]) {
   return (el: HTMLElement, answer: (correct: boolean, detail?: string) => void) => {
     el.classList.add('rdm', `rdm-axes-${panels.length}`);
-    const missed = new Set<Axis>();
+    const missed = new Set<string>();
     let done = 0;
 
-    const name = h('div', { class: 'rdm-name', hidden: true }, nameOf(x));
-    const reveal = h('button', { class: 'rdm-reveal', type: 'button', onclick: () => showName() }, 'Voir le nom');
-    const showName = () => {
-      name.hidden = false;
-      reveal.hidden = true;
-    };
-    el.append(
-      h(
-        'div',
-        { class: 'rdm-center' },
-        h('div', { class: 'rdm-hub' }, h('span', { class: 'rdm-hub-emoji', role: 'img', 'aria-label': 'image à nommer' }, x.emoji)),
-        name,
-        reveal,
-      ),
-    );
+    let showName = () => {};
+    if ('word' in hub) {
+      el.classList.add('rdm-verb');
+      el.append(h('div', { class: 'rdm-center' }, h('div', { class: 'rdm-hub' }, h('span', { class: 'rdm-hub-word' }, hub.word))));
+    } else {
+      const name = h('div', { class: 'rdm-name', hidden: true }, hub.name);
+      const reveal = h('button', { class: 'rdm-reveal', type: 'button', onclick: () => showName() }, 'Voir le nom');
+      showName = () => {
+        name.hidden = false;
+        reveal.hidden = true;
+      };
+      el.append(
+        h(
+          'div',
+          { class: 'rdm-center' },
+          h('div', { class: 'rdm-hub' }, h('span', { class: 'rdm-hub-emoji', role: 'img', 'aria-label': 'image à nommer' }, hub.emoji)),
+          name,
+          reveal,
+        ),
+      );
+    }
 
     for (const p of panels) {
       let found = 0;
@@ -277,8 +364,8 @@ function renderWheel(x: Thing, panels: Panel[]) {
       const badge = p.need > 1 ? h('span', { class: 'rdm-need' }, `${p.need} réponses`) : null;
       const panel = h(
         'section',
-        { class: `rdm-panel rdm-${p.axis}`, 'aria-label': p.question },
-        h('h3', {}, h('span', { class: 'rdm-icon', 'aria-hidden': 'true' }, AXIS_ICON[p.axis]), h('span', {}, typo(p.question)), badge),
+        { class: `rdm-panel rdm-${p.slot}`, 'aria-label': p.question },
+        h('h3', {}, h('span', { class: 'rdm-icon', 'aria-hidden': 'true' }, p.icon), h('span', {}, typo(p.question)), badge),
         list,
       );
       const close = (ok: boolean) => {
@@ -382,7 +469,7 @@ function renderRiddle(x: Thing, riddle: Riddle) {
 export const game: QuizGame<Level> = {
   title: 'La roue des mots',
   instructions:
-    'Regarde l’image au milieu de la roue et essaie de dire son nom. Puis, tout autour, touche les bonnes réponses : ce que c’est, ce qu’il fait, où on le trouve… Attention, une seule chance par question ! Dans les devinettes, c’est le contraire : lis les indices et trouve l’image.',
+    'Regarde l’image au milieu de la roue et essaie de dire son nom. Puis, tout autour, touche les bonnes réponses : ce que c’est, ce qu’il fait, où on le trouve… Attention, une seule chance par question ! Dans les devinettes, c’est le contraire : lis les indices et trouve l’image. Avec les verbes, lis le mot du milieu : qui peut le faire, quoi, où, avec quoi ?',
   silent: true,
   itemsPerRound: 6,
   levels: [
@@ -390,19 +477,30 @@ export const game: QuizGame<Level> = {
     { label: 'La roue complète', description: 'Jusqu’à 5 questions ; plusieurs bonnes réponses pour « où » et « comment »' },
     { label: 'Devinettes', description: 'Les indices un à un, 4 images de groupes différents' },
     { label: 'Devinettes fines', description: '4 images du même groupe : il faut les traits qui les distinguent' },
+    { label: 'Les verbes', description: 'Le verbe écrit au milieu : qui peut le faire, quoi, où, avec quoi' },
   ],
   makeItem(level, rng, recent): QuizItem {
+    if (level === 5) {
+      const verb = pickVerb(rng, recent);
+      const panels = buildVerbWheel(verb, rng);
+      return {
+        key: verbKey(verb),
+        prompt: 'Lis le verbe, puis touche les bonnes réponses.',
+        custom: renderWheel({ word: verb.inf }, panels),
+        explain: verbRecap(verb, panels),
+      };
+    }
     const x = pickThing(level, rng, recent);
     if (level === 1 || level === 2) {
       const panels = buildWheel(x, level, rng);
       return {
         key: keyOf(level, x),
         prompt: 'Dis le nom de l’image, puis touche les bonnes réponses.',
-        custom: renderWheel(x, panels),
+        custom: renderWheel({ emoji: x.emoji, name: nameOf(x) }, panels),
         explain: recap(x, panels),
       };
     }
-    const riddle = buildRiddle(x, level, rng);
+    const riddle = buildRiddle(x, level as 3 | 4, rng);
     return {
       key: keyOf(level, x),
       prompt: 'Devinette : qui suis-je ?',

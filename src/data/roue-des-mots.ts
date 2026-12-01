@@ -17,7 +17,7 @@
  * thème (on ne propose pas « un fermier » pour la vache, il est dans `aussi`).
  */
 
-export type Family = 'animal' | 'aliment' | 'vehicule' | 'vetement' | 'objet';
+export type Family = 'animal' | 'aliment' | 'vehicule' | 'vetement' | 'objet' | 'corps';
 export type FeatureAxis = 'fonction' | 'lieu' | 'description' | 'association';
 export type PoolAxis = Exclude<FeatureAxis, 'association'>;
 
@@ -28,7 +28,7 @@ export interface Feature {
   emoji?: string;
 }
 
-export type GroupId = 'animal' | 'fruit' | 'legume' | 'vehicule' | 'vetement' | 'meuble' | 'instrument' | 'outil' | 'ecole' | 'jouet';
+export type GroupId = 'animal' | 'fruit' | 'legume' | 'vehicule' | 'vetement' | 'meuble' | 'instrument' | 'outil' | 'ecole' | 'jouet' | 'corps';
 
 export const GROUPS: Record<GroupId, { label: string; family: Family }> = {
   animal: { label: 'un animal', family: 'animal' },
@@ -41,6 +41,7 @@ export const GROUPS: Record<GroupId, { label: string; family: Family }> = {
   outil: { label: 'un outil', family: 'objet' },
   ecole: { label: 'un objet de l’école', family: 'objet' },
   jouet: { label: 'un jouet', family: 'objet' },
+  corps: { label: 'une partie du corps', family: 'corps' },
 };
 
 const m = (label: string, f?: string): Feature => (f ? { label, f } : { label });
@@ -336,6 +337,48 @@ export const POOLS: Record<Family, Record<PoolAxis, Record<string, Feature>>> = 
       rebondit: m('rebondit'),
     },
   },
+  // Parties du corps (noms parmi les 100 plus fréquents de Lexique 3.83).
+  corps: {
+    fonction: {
+      voir: m('à voir'),
+      attraper: m('à attraper les choses'),
+      ecrire: m('à écrire'),
+      applaudir: m('à applaudir'),
+      marcher: m('à marcher'),
+      courir: m('à courir'),
+      sauter: m('à sauter'),
+      sang: m('à envoyer le sang dans tout le corps'),
+      pleurer: m('à pleurer'),
+      entendre: m('à entendre'),
+      sentir: m('à sentir les odeurs'),
+      macher: m('à mâcher'),
+    },
+    lieu: {
+      visage: m('{Il} est sur le visage'),
+      tete: m('{Il} est sur la tête'),
+      bras: m('{Il} est au bout du bras'),
+      jambe: m('{Il} est au bout de la jambe'),
+      poitrine: m('{Il} est dans la poitrine'),
+      dedans: m('{Il} est caché à l’intérieur du corps'),
+      gant: m('On {le} met dans un gant'),
+      chaussure: m('On {le} met dans une chaussure'),
+      lunettes: m('On {le} voit derrière les lunettes'),
+    },
+    description: {
+      doigts: m('a cinq doigts'),
+      orteils: m('a cinq orteils'),
+      paume: m('a une paume'),
+      talon: m('a un talon'),
+      ongles: m('a des ongles'),
+      cils: m('a des cils'),
+      pupille: m('a une pupille au milieu'),
+      deux: m('va par deux'),
+      rond: m('est rond', 'est ronde'),
+      bat: m('bat tout le temps'),
+      muscle: m('est un muscle'),
+      rouge: m('est rouge'),
+    },
+  },
 };
 
 /** Réserve commune des associations (« ça fait penser à… »). */
@@ -383,6 +426,11 @@ export const ASSOCIATIONS: Record<string, Feature> = {
   but: { label: 'un but', emoji: '🥅' },
   bebe: { label: 'un bébé', emoji: '👶' },
   vent: { label: 'le vent', emoji: '🌬️' },
+  bague: { label: 'une bague', emoji: '💍' },
+  chaussette: { label: 'une chaussette', emoji: '🧦' },
+  lunettes: { label: 'des lunettes', emoji: '👓' },
+  stethoscope: { label: 'le docteur', emoji: '🩺' },
+  amour: { label: 'l’amour', emoji: '💕' },
 };
 
 export interface Traits {
@@ -612,12 +660,12 @@ const ROWS: Row[] = [
     t('soleil', 'pluie sport froid'),
     t('tete plage', 'portemanteau montagne gymnase piscine'),
     t('visiere tissu', 'boutons laine leger'),
-    t('soleil', 'plage course')],
+    t('soleil', 'plage course lunettes')],
   ['basket', 'basket', 'f', '👟', 'vetement',
     t('marcher sport', 'pluie froid'),
     t('pieds gymnase', 'plage montagne'),
     t('lacets semelle', 'tissu leger'),
-    t('course', 'but ecole')],
+    t('course', 'but ecole chaussette')],
   ['maillot', 'maillot de bain', 'm', '🩱', 'vetement',
     t('nager', 'sport'),
     t('corps plage piscine', 'jambes'),
@@ -696,7 +744,8 @@ const ROWS: Row[] = [
   ['livre', 'livre', 'm', '📕', 'ecole',
     t('lire'),
     t('bibliotheque librairie', 'ecole chambre salon plage hotel jouets cuisine'),
-    t('pages images', 'plat leger lourd')],
+    t('pages images', 'plat leger lourd'),
+    t('', 'lunettes')],
   ['pinceau', 'pinceau', 'm', '🖌️', 'ecole',
     t('peindre', 'dessiner'),
     t('ecole trousse', 'chambre librairie bricolage jouets salon cuisine'),
@@ -713,7 +762,7 @@ const ROWS: Row[] = [
     t('calin', 'dormir reposer'),
     t('chambre coffre jouets', 'salon ecole'),
     t('doux poils', 'rond leger'),
-    t('bebe', 'nuit')],
+    t('bebe', 'nuit amour')],
   ['cerfvolant', 'cerf-volant', 'm', '🪁', 'jouet',
     t('vent'),
     t('plage jouets', 'stade coffre chambre'),
@@ -723,6 +772,28 @@ const ROWS: Row[] = [
     t('monte'),
     t('coffre jouets', 'chambre ecole stade plage salon'),
     t('ficelle rond', 'bois leger rebondit')],
+
+  // ——— Parties du corps (Lexique 3.83 : main, pied, œil, cœur sont dans les 100 noms les plus fréquents) ———
+  ['main', 'main', 'f', '✋', 'corps',
+    t('attraper ecrire applaudir'),
+    t('bras gant'),
+    t('doigts paume ongles deux', 'muscle'),
+    t('bague', 'palette feuille sonnette bebe os')],
+  ['pied', 'pied', 'm', '🦶', 'corps',
+    t('marcher courir sauter'),
+    t('jambe chaussure'),
+    t('orteils talon ongles deux', 'doigts muscle'),
+    t('chaussette', 'but course plage piscine os')],
+  ['oeil', 'œil', 'm', '👁️', 'corps',
+    t('voir', 'pleurer'),
+    t('visage lunettes', 'tete'),
+    t('cils pupille rond deux', 'rouge'),
+    t('lunettes', 'tele cinema nuit soleil')],
+  ['coeur', 'cœur', 'm', '🫀', 'corps',
+    t('sang'),
+    t('poitrine dedans'),
+    t('bat muscle rouge', 'rond'),
+    t('stethoscope amour', 'course')],
 ];
 
 export const THINGS: readonly Thing[] = ROWS.map(([id, nom, genre, emoji, groupe, fonction, lieu, description, association]) => ({
@@ -738,3 +809,214 @@ export const THINGS: readonly Thing[] = ROWS.map(([id, nom, genre, emoji, groupe
 }));
 
 export const familyOf = (thing: Thing): Family => GROUPS[thing.groupe].family;
+
+// ——— Niveau 5 : les verbes ———
+//
+// Verbes à l'infinitif parmi les 100 plus fréquents de Lexique 3.83 (fréquence
+// des lemmes dans les sous-titres de films), retenus parce qu'ils sont concrets,
+// faciles à se représenter et adaptés aux 4-12 ans. Démarche inspirée de VNeST
+// (Edmonds 2009) : autour du verbe, qui peut le faire, ce qu'on peut faire, où,
+// avec quoi.
+//
+// Contrairement aux noms, les pièges sont listés À LA MAIN (`non`) : ils doivent être
+// clairement faux pour un enfant. Un élément de la réserve qui n'est ni dans `oui` ni
+// dans `non` n'est jamais proposé pour ce verbe (il est souvent vrai, ou discutable).
+
+export type VerbAxis = 'qui' | 'quoi' | 'lieu' | 'avec';
+
+export interface Choice {
+  label: string;
+  emoji: string;
+}
+
+export interface VerbTraits {
+  oui: string[];
+  non: string[];
+}
+
+export interface Verb {
+  id: string;
+  /** Infinitif. */
+  inf: string;
+  /** Le verbe peut avoir un complément d'objet direct (seuls ceux-là ont l'axe « quoi »). */
+  transitif: boolean;
+  qui: VerbTraits;
+  quoi?: VerbTraits;
+  lieu?: VerbTraits;
+  avec?: VerbTraits;
+}
+
+const c = (label: string, emoji: string): Choice => ({ label, emoji });
+
+export const VERB_POOLS: Record<VerbAxis, Record<string, Choice>> = {
+  qui: {
+    bebe: c('un bébé', '👶'),
+    enfant: c('un enfant', '🧒'),
+    maman: c('une maman', '👩'),
+    papa: c('un papa', '👨'),
+    maitresse: c('une maîtresse', '🧑‍🏫'),
+    chien: c('un chien', '🐕'),
+    chat: c('un chat', '🐈'),
+    poisson: c('un poisson', '🐟'),
+    cheval: c('un cheval', '🐎'),
+    chaise: c('une chaise', '🪑'),
+    voiture: c('une voiture', '🚗'),
+    livre: c('un livre', '📕'),
+    pierre: c('un caillou', '🪨'),
+    crayon: c('un crayon', '✏️'),
+    arbre: c('un arbre', '🌳'),
+    fleur: c('une fleur', '🌸'),
+    lampe: c('une lampe', '💡'),
+  },
+  quoi: {
+    pomme: c('une pomme', '🍎'),
+    pain: c('du pain', '🥖'),
+    gateau: c('un gâteau', '🍰'),
+    eau: c('de l’eau', '💧'),
+    lait: c('du lait', '🥛'),
+    jus: c('du jus de fruits', '🧃'),
+    livre: c('un livre', '📕'),
+    lettre: c('une lettre', '✉️'),
+    journal: c('le journal', '📰'),
+    histoire: c('une histoire', '📖'),
+    poesie: c('une poésie', '📜'),
+    chanson: c('une chanson', '🎤'),
+    musique: c('de la musique', '🎶'),
+    film: c('un film', '🎬'),
+    porte: c('la porte', '🚪'),
+    fenetre: c('la fenêtre', '🪟'),
+    boite: c('une boîte', '📦'),
+    cadeau: c('un cadeau', '🎁'),
+    ballon: c('un ballon', '⚽'),
+    bus: c('le bus', '🚌'),
+    cartable: c('un cartable', '🎒'),
+    cles: c('ses clés', '🔑'),
+    chaussures: c('des chaussures', '👟'),
+    papier: c('un papier', '📄'),
+  },
+  lieu: {
+    cuisine: c('dans la cuisine', '🍳'),
+    chambre: c('dans la chambre', '🛏️'),
+    salledebain: c('dans la salle de bain', '🛁'),
+    salon: c('dans le salon', '🛋️'),
+    ecole: c('à l’école', '🏫'),
+    magasin: c('au magasin', '🏪'),
+    boulangerie: c('à la boulangerie', '🥐'),
+    restaurant: c('au restaurant', '🍽️'),
+    piscine: c('à la piscine', '🏊'),
+    parc: c('au parc', '🛝'),
+    foret: c('dans la forêt', '🌲'),
+    poste: c('à la poste', '🏤'),
+    arret: c('à l’arrêt de bus', '🚏'),
+    cinema: c('au cinéma', '🍿'),
+  },
+  avec: {
+    fourchette: c('une fourchette', '🍴'),
+    cuillere: c('une cuillère', '🥄'),
+    tasse: c('une tasse', '☕'),
+    paille: c('une paille', '🥤'),
+    crayon: c('un crayon', '✏️'),
+    stylo: c('un stylo', '🖊️'),
+    pinceau: c('un pinceau', '🖌️'),
+    ciseaux: c('des ciseaux', '✂️'),
+    cle: c('une clé', '🔑'),
+    argent: c('de l’argent', '💶'),
+    lunettes: c('des lunettes', '👓'),
+    ballon: c('un ballon', '⚽'),
+    peluche: c('un ours en peluche', '🧸'),
+    yeux: c('les yeux', '👀'),
+    oreilles: c('les oreilles', '👂'),
+    mains: c('les mains', '🙌'),
+    pieds: c('les pieds', '🦶'),
+  },
+};
+
+/** « enfant bebe » → oui ; second argument : les pièges, clairement faux. */
+const v = (oui: string, non: string): VerbTraits => ({ oui: oui.split(' ').filter(Boolean), non: non.split(' ').filter(Boolean) });
+
+/** Objets inanimés qui ne peuvent ni manger, ni dormir, ni regarder… */
+const CHOSES = 'chaise voiture livre pierre crayon lampe';
+/** Ni un bébé, ni un animal, ni un objet ne peuvent acheter, écrire, envoyer… */
+const PAS_ADULTE = 'bebe chien chat poisson cheval chaise pierre lampe fleur';
+const PAS_OBJET_A_TENIR = 'musique chanson histoire poesie film';
+const AVEC_ABSURDE = 'oreilles yeux fourchette cuillere stylo paille pinceau';
+
+export const VERBS: readonly Verb[] = [
+  { id: 'manger', inf: 'manger', transitif: true,
+    qui: v('enfant bebe chien', CHOSES),
+    quoi: v('pomme pain gateau', 'livre lettre porte ballon chaussures cles eau lait jus'),
+    lieu: v('cuisine restaurant', 'salledebain piscine poste'),
+    avec: v('fourchette cuillere', 'oreilles pieds cle argent crayon stylo yeux ciseaux pinceau') },
+  { id: 'boire', inf: 'boire', transitif: true,
+    qui: v('enfant bebe chat', CHOSES),
+    quoi: v('eau lait jus', 'pomme pain gateau livre porte ballon chaussures cles'),
+    avec: v('tasse paille', 'fourchette oreilles pieds cle argent crayon stylo yeux ciseaux pinceau') },
+  { id: 'dormir', inf: 'dormir', transitif: false,
+    qui: v('bebe chat enfant', CHOSES),
+    lieu: v('chambre', 'piscine poste magasin boulangerie salledebain') },
+  { id: 'jouer', inf: 'jouer', transitif: false,
+    qui: v('enfant chat chien', 'chaise livre pierre crayon lampe'),
+    lieu: v('parc ecole', 'poste boulangerie magasin arret'),
+    avec: v('ballon peluche', 'fourchette paille lunettes') },
+  { id: 'ecrire', inf: 'écrire', transitif: true,
+    qui: v('maitresse enfant', PAS_ADULTE),
+    quoi: v('lettre histoire', 'pomme pain eau porte ballon chaussures cles lait'),
+    lieu: v('ecole', 'piscine salledebain cinema boulangerie'),
+    avec: v('crayon stylo', 'fourchette cuillere oreilles pieds cle argent ciseaux paille') },
+  { id: 'lire', inf: 'lire', transitif: true,
+    qui: v('enfant maitresse', 'chien chat poisson cheval chaise pierre lampe fleur'),
+    quoi: v('livre journal', 'pomme pain eau porte ballon chaussures cles lait'),
+    avec: v('yeux', 'oreilles pieds fourchette cuillere cle argent ciseaux paille pinceau') },
+  { id: 'marcher', inf: 'marcher', transitif: false,
+    qui: v('enfant chien cheval', 'poisson chaise livre pierre crayon arbre fleur'),
+    avec: v('pieds', 'oreilles yeux fourchette cuillere crayon stylo cle argent ciseaux paille') },
+  { id: 'ouvrir', inf: 'ouvrir', transitif: true,
+    qui: v('maman enfant', 'poisson chaise livre pierre crayon lampe fleur'),
+    quoi: v('porte fenetre boite cadeau', 'ballon musique chanson'),
+    avec: v('cle mains', 'oreilles yeux fourchette crayon stylo argent pinceau paille') },
+  { id: 'fermer', inf: 'fermer', transitif: true,
+    qui: v('maman enfant', 'poisson chaise livre pierre crayon lampe fleur'),
+    quoi: v('porte fenetre boite', 'ballon musique chanson'),
+    avec: v('cle mains', 'oreilles fourchette crayon stylo argent pinceau paille') },
+  { id: 'acheter', inf: 'acheter', transitif: true,
+    qui: v('maman papa', PAS_ADULTE),
+    quoi: v('pain pomme cadeau', 'porte fenetre bus histoire'),
+    lieu: v('magasin boulangerie', 'chambre salledebain foret salon'),
+    avec: v('argent', 'oreilles pieds yeux fourchette cuillere crayon paille pinceau') },
+  { id: 'payer', inf: 'payer', transitif: true,
+    qui: v('maman papa', PAS_ADULTE),
+    lieu: v('magasin boulangerie restaurant', 'chambre salledebain foret salon'),
+    avec: v('argent', 'oreilles pieds yeux fourchette cuillere crayon paille pinceau') },
+  { id: 'regarder', inf: 'regarder', transitif: true,
+    qui: v('enfant chat', 'chaise voiture livre pierre crayon lampe fleur'),
+    avec: v('yeux', 'oreilles pieds fourchette cuillere cle argent crayon stylo paille ciseaux') },
+  { id: 'ecouter', inf: 'écouter', transitif: true,
+    qui: v('enfant maman', 'chaise voiture livre pierre crayon lampe fleur'),
+    quoi: v('musique chanson histoire', 'pomme pain gateau porte fenetre boite ballon chaussures cartable cles eau lait'),
+    avec: v('oreilles', 'yeux pieds fourchette cuillere cle argent crayon stylo paille ciseaux') },
+  { id: 'attendre', inf: 'attendre', transitif: true,
+    qui: v('enfant maman', 'chaise livre pierre crayon lampe'),
+    quoi: v('bus', 'porte fenetre cartable chaussures') },
+  { id: 'porter', inf: 'porter', transitif: true,
+    qui: v('papa cheval', 'poisson livre crayon lampe fleur pierre'),
+    quoi: v('cartable chaussures', PAS_OBJET_A_TENIR),
+    avec: v('mains', AVEC_ABSURDE) },
+  { id: 'envoyer', inf: 'envoyer', transitif: true,
+    qui: v('maman papa', PAS_ADULTE),
+    quoi: v('lettre cadeau', 'porte fenetre bus'),
+    lieu: v('poste', 'piscine salledebain boulangerie') },
+  { id: 'jeter', inf: 'jeter', transitif: true,
+    qui: v('enfant', 'chien chat poisson cheval chaise livre pierre crayon lampe fleur'),
+    quoi: v('ballon papier', PAS_OBJET_A_TENIR),
+    avec: v('mains', AVEC_ABSURDE) },
+  { id: 'raconter', inf: 'raconter', transitif: true,
+    qui: v('maman maitresse', 'bebe chien chat poisson cheval chaise pierre lampe fleur crayon'),
+    quoi: v('histoire', 'pomme pain porte fenetre ballon chaussures cartable cles eau lait bus') },
+  { id: 'apprendre', inf: 'apprendre', transitif: true,
+    qui: v('enfant', 'chaise voiture livre pierre crayon lampe fleur'),
+    quoi: v('poesie chanson', 'pomme pain porte fenetre ballon chaussures cartable cles eau lait bus') },
+  { id: 'donner', inf: 'donner', transitif: true,
+    qui: v('maman enfant', CHOSES),
+    quoi: v('cadeau', 'porte fenetre bus'),
+    avec: v('mains', AVEC_ABSURDE) },
+];

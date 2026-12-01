@@ -82,10 +82,11 @@ games:
     title: "La roue des mots"
     emoji: "🎡"
     category: ecrit
-    description: "Une image au milieu d’une roue : trouve ce que c’est, ce qu’il fait, où on le trouve, comment il est et à quoi il fait penser. En devinette, c’est l’inverse : les indices arrivent un à un et il faut trouver l’image. Une seule chance par question. Sans voix."
+    description: "Une image au milieu d’une roue : trouve ce que c’est, ce qu’il fait, où on le trouve, comment il est et à quoi il fait penser. En devinette, c’est l’inverse : les indices arrivent un à un et il faut trouver l’image. Avec les verbes : qui peut le faire, quoi, où, avec quoi. Une seule chance par question. Sans voix."
     objectives:
       - "Analyse des traits sémantiques (Semantic Feature Analysis) : catégorie, fonction, lieu, propriétés, association"
       - "Manque du mot : évocation du nom soutenue par l’activation du réseau sémantique"
       - "Catégorisation et traits distinctifs entre mots proches d’une même catégorie"
       - "Compréhension de définitions par traits (devinettes)"
-    levels: ["La roue : 3 questions", "La roue complète", "Devinettes", "Devinettes fines"]
+      - "Verbes (démarche inspirée de VNeST) : agents, objets, lieux et instruments d’une action"
+    levels: ["La roue : 3 questions", "La roue complète", "Devinettes", "Devinettes fines", "Les verbes"]

@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../../src/core/random';
-import { ASSOCIATIONS, GROUPS, POOLS, THINGS, familyOf, type GroupId } from '../../src/data/roue-des-mots';
+import { ASSOCIATIONS, GROUPS, POOLS, THINGS, VERB_POOLS, VERBS, familyOf, type GroupId } from '../../src/data/roue-des-mots';
 import {
   AXES,
+  VERB_AXES,
   aLabel,
+  buildVerbWheel,
+  verbAxesOf,
+  verbQuestion,
+  verbSentence,
   buildRiddle,
   buildWheel,
   clueText,
@@ -148,7 +153,7 @@ describe('roue des mots : parties', () => {
   });
 
   it('makeItem : clé, consigne et voix sans émoji, sur 300 graines par niveau', () => {
-    for (const level of [1, 2, 3, 4] as Level[]) {
+    for (const level of [1, 2, 3, 4, 5] as Level[]) {
       const rng = seeded(level * 7);
       const recent: string[] = [];
       for (let i = 0; i < 300; i++) {
@@ -170,5 +175,97 @@ describe('roue des mots : parties', () => {
       expect(recent).not.toContain(item.key);
       recent.push(item.key);
     }
+  });
+});
+
+describe('roue des mots : niveau 5, les verbes', () => {
+  it('au moins 20 verbes, identifiants et infinitifs uniques', () => {
+    expect(VERBS.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(VERBS.map((v) => v.id)).size).toBe(VERBS.length);
+    expect(new Set(VERBS.map((v) => v.inf)).size).toBe(VERBS.length);
+    for (const v of VERBS) expect(v.inf, v.id).toMatch(/^[a-zéèêîôû]+(?:er|ir|re)$/);
+  });
+
+  it('réserves : images valides, libellés uniques', () => {
+    for (const axis of VERB_AXES) {
+      const pool = Object.values(VERB_POOLS[axis]);
+      for (const c of pool) expect(c.emoji, c.label).toMatch(EMOJI);
+      expect(new Set(pool.map((c) => c.label)).size, axis).toBe(pool.length);
+    }
+  });
+
+  it('chaque réponse et chaque piège existent ; un piège n’est jamais une bonne réponse', () => {
+    for (const v of VERBS) {
+      for (const axis of VERB_AXES) {
+        const traits = v[axis];
+        if (!traits) continue;
+        for (const id of [...traits.oui, ...traits.non]) expect(VERB_POOLS[axis][id], `${v.id} ${axis} ${id}`).toBeDefined();
+        expect(traits.oui.filter((id) => traits.non.includes(id)), `${v.id} ${axis}`).toEqual([]);
+        expect(new Set(traits.oui).size + new Set(traits.non).size, `${v.id} ${axis} doublon`).toBe(traits.oui.length + traits.non.length);
+      }
+    }
+  });
+
+  it('« qui » toujours, au moins une autre question, assez de pièges partout', () => {
+    for (const v of VERBS) {
+      const axes = verbAxesOf(v);
+      expect(axes[0], v.id).toBe('qui');
+      expect(axes.length, v.id).toBeGreaterThanOrEqual(2);
+      for (const axis of axes) {
+        expect(v[axis]!.oui.length, `${v.id} ${axis}`).toBeGreaterThan(0);
+        expect(v[axis]!.non.length, `${v.id} ${axis} : pièges`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('« qu’est-ce qu’on peut… » seulement pour les verbes transitifs', () => {
+    for (const v of VERBS) {
+      if (!v.transitif) expect(v.quoi, v.id).toBeUndefined();
+      expect(verbAxesOf(v).includes('quoi'), v.id).toBe(v.transitif && !!v.quoi);
+    }
+    for (const id of ['dormir', 'marcher', 'jouer']) expect(VERBS.find((v) => v.id === id)!.transitif).toBe(false);
+  });
+
+  it('questions et phrases', () => {
+    const manger = VERBS.find((v) => v.id === 'manger')!;
+    expect(verbQuestion(manger, 'qui')).toBe('Qui peut manger ?');
+    expect(verbQuestion(manger, 'quoi')).toBe('Qu’est-ce qu’on peut manger ?');
+    expect(verbQuestion(manger, 'lieu')).toBe('Où peut-on manger ?');
+    expect(verbQuestion(manger, 'avec')).toBe('Avec quoi peut-on manger ?');
+    expect(verbSentence(manger, 'qui', 'bebe')).toBe('Un bébé peut manger.');
+    expect(verbSentence(manger, 'quoi', 'pomme')).toBe('On peut manger une pomme.');
+    expect(verbSentence(manger, 'lieu', 'cuisine')).toBe('On peut manger dans la cuisine.');
+    expect(verbSentence(manger, 'avec', 'fourchette')).toBe('On peut manger avec une fourchette.');
+  });
+
+  it('roue des verbes : 4 propositions distinctes, bonnes réponses justes, pièges faux', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const rng = seeded(seed);
+      const v = VERBS[seed % VERBS.length];
+      const panels = buildVerbWheel(v, rng);
+      expect(panels.map((p) => p.axis)).toEqual(verbAxesOf(v));
+      for (const p of panels) {
+        const axis = p.axis as (typeof VERB_AXES)[number];
+        expect(p.options).toHaveLength(4);
+        expect(new Set(p.options.map((o) => o.text)).size, `${v.id} ${axis}`).toBe(4);
+        const right = p.options.filter((o) => o.correct);
+        expect(right.length).toBe(p.need);
+        if ((axis === 'qui' || axis === 'lieu') && v[axis]!.oui.length >= 2) expect(p.need).toBe(2);
+        for (const o of right) expect(v[axis]!.oui).toContain(o.id);
+        for (const o of p.options.filter((o) => !o.correct)) expect(v[axis]!.non).toContain(o.id);
+      }
+    }
+  });
+
+  it('le niveau 5 propose des verbes, sans répéter les récents', () => {
+    const rng = seeded(11);
+    const recent: string[] = [];
+    for (let i = 0; i < VERBS.length; i++) {
+      const item = game.makeItem(5, rng, recent);
+      expect(item.key).toMatch(/^roue:5:/);
+      expect(recent).not.toContain(item.key);
+      recent.push(item.key);
+    }
+    expect(game.levels).toHaveLength(5);
   });
 });
