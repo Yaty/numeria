@@ -1,11 +1,7 @@
 # Catalogue des jeux. Les fiches des nouveaux jeux sont complétées d'après les comptes rendus de conception.
 categories:
-  - { slug: phonologie, name: "Conscience phonologique", emoji: "👂", description: "Entendre, découper et compter les sons de la langue." }
-  - { slug: lexique, name: "Lexique et sémantique", emoji: "💬", description: "Trouver ses mots, les ranger, savoir ce qu’ils veulent dire." }
-  - { slug: ecrit, name: "Langage écrit", emoji: "📖", description: "Lire vite et bien, repérer les mots dans la phrase." }
-  - { slug: morphologie, name: "Morphologie", emoji: "🌱", description: "Comment les mots se construisent : familles, préfixes, suffixes." }
-  - { slug: syntaxe, name: "Morphosyntaxe et compréhension", emoji: "🗣️", description: "Construire et comprendre des phrases." }
-  - { slug: maths, name: "Logico-mathématiques", emoji: "🔢", description: "Nombres, quantités, calcul et raisonnement." }
+  - { slug: ecrit, name: "Langage écrit", emoji: "📖", description: "Sons, lecture, vocabulaire et compréhension." }
+  - { slug: maths, name: "Cognition mathématique", emoji: "🔢", description: "Nombres, quantités, calcul et raisonnement." }
 
 games:
   - slug: numeria
@@ -32,7 +28,7 @@ games:
   - slug: tambour
     title: "Le tambour des sons"
     emoji: "🥁"
-    category: phonologie
+    category: ecrit
     description: "L’adulte dit le mot de l’image, l’enfant tape sur le tambour pour chaque son (chat = ch·a = 2 sons). Si c’est raté, les gestes Borel-Maisonny viennent aider, puis tous les indices. Sans voix."
     objectives:
       - "Segmentation phonémique et dénombrement des sons"
@@ -43,7 +39,7 @@ games:
   - slug: ecureuil
     title: "La réserve de l’écureuil"
     emoji: "🐿️"
-    category: phonologie
+    category: ecrit
     description: "Un petit écureuil range ses provisions : l’adulte dit le mot de l’image, l’enfant la glisse dans le bon panier. Entendre un son, choisir entre deux sons proches, trouver où il est dans le mot. Gestes Borel-Maisonny sur les paniers. Sans voix."
     objectives:
       - "Identification d’un phonème dans un mot"
@@ -54,7 +50,7 @@ games:
   - slug: qui-ou-quand
     title: "Qui, où, quand, quoi ?"
     emoji: "🔎"
-    category: syntaxe
+    category: ecrit
     description: "Lis un court texte, puis trouve en images qui sont les personnages, où et quand ça se passe, et ce qu’ils font. La réponse n’est pas toujours écrite : il faut la déduire. Sans voix."
     objectives:
       - "Compréhension écrite de textes courts"
@@ -75,7 +71,7 @@ games:
   - slug: familles
     title: "La course aux familles"
     emoji: "🌱"
-    category: morphologie
+    category: ecrit
     description: "Un mot apparaît : écris le plus de mots de sa famille en 3 minutes. Seul ou à plusieurs, chacun son tour, avec un classement à la fin."
     objectives:
       - "Morphologie dérivationnelle : familles de mots, préfixes et suffixes"
@@ -85,7 +81,7 @@ games:
   - slug: roue-des-mots
     title: "La roue des mots"
     emoji: "🎡"
-    category: lexique
+    category: ecrit
     description: "Une image au milieu d’une roue : trouve ce que c’est, ce qu’il fait, où on le trouve, comment il est et à quoi il fait penser. En devinette, c’est l’inverse : les indices arrivent un à un et il faut trouver l’image. Une seule chance par question. Sans voix."
     objectives:
       - "Analyse des traits sémantiques (Semantic Feature Analysis) : catégorie, fonction, lieu, propriétés, association"
