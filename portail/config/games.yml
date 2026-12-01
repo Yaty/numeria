@@ -66,8 +66,9 @@ games:
     objectives:
       - "Représentation analogique des nombres (estimation sur la droite numérique)"
       - "Repères : milieu, quarts ; lignes qui ne commencent pas à 0"
-      - "Nombres négatifs, décimaux (dixièmes à millièmes) et grands nombres"
-    levels: ["De 0 à 100, 250, 380… jusqu’à 1 000", "Ligne décalée (de 20 à 1 000, de 30 à 90…)", "Nombres négatifs (de −1 000 à 0)", "De −1 000 à 1 000", "Nombres à virgule, milliers, millions"]
+      - "Nombres négatifs, grands nombres, décimaux (dixièmes à dix-millièmes) et fractions"
+      - "Dans chaque partie : d’abord lire le nombre montré (choix parmi 4), puis placer le nombre"
+    levels: ["De 0 à 100, 250, 380… jusqu’à 1 000", "Ligne décalée (de 20 à 1 000, de 30 à 90…)", "Nombres négatifs (de −1 000 à 0)", "De −1 000 à 1 000, et grands nombres jusqu’au million", "Nombres à virgule (dixièmes, centièmes, millièmes, dix-millièmes)", "Fractions (demis, tiers, quarts… de 0 à 1, 2 ou 3)"]
   - slug: familles
     title: "La course aux familles"
     emoji: "🌱"

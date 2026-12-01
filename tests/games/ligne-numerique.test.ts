@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../../src/core/random';
-import { distractors, fmt, game, landmark, makeLine, pickTarget, snap, spoken, type Level } from '../../src/games/ligne-numerique';
+import { distractors, fmt, fmtFraction, game, landmark, makeLine, pickTarget, snap, spoken, spokenFraction, type Level } from '../../src/games/ligne-numerique';
 
-const LEVELS: Level[] = [1, 2, 3, 4, 5];
+const LEVELS: Level[] = [1, 2, 3, 4, 5, 6];
 
 describe('ligne numérique : lignes', () => {
   it('chaque niveau respecte ses bornes', () => {
@@ -20,23 +20,45 @@ describe('ligne numérique : lignes', () => {
       expect(l3.end).toBe(0);
       expect(l3.start).toBeGreaterThanOrEqual(-1000);
       const l4 = makeLine(4, rng);
-      expect(l4.start).toBeLessThan(0);
-      expect(l4.end).toBeGreaterThan(0);
-      expect(l4.start).toBeGreaterThanOrEqual(-1000);
-      expect(l4.end).toBeLessThanOrEqual(1000);
+      if (l4.end > 1000) expect(l4.start).toBeGreaterThanOrEqual(0);
+      else {
+        expect(l4.start).toBeLessThan(0);
+        expect(l4.end).toBeGreaterThan(0);
+        expect(l4.start).toBeGreaterThanOrEqual(-1000);
+      }
     }
   });
 
-  it('niveau 5 : des virgules et des grands nombres', () => {
-    const steps = new Set<number>();
-    const ends = new Set<number>();
+  it('niveau 4 : les millions ; niveau 5 : seulement des virgules', () => {
+    const ends4 = new Set<number>();
+    const steps5 = new Set<number>();
     for (let seed = 1; seed <= 400; seed++) {
+      ends4.add(makeLine(4, seeded(seed)).end);
       const l = makeLine(5, seeded(seed));
-      steps.add(l.step);
-      ends.add(l.end);
+      steps5.add(l.step);
+      expect(l.end).toBeLessThanOrEqual(10);
     }
-    expect([...steps].some((s) => s <= 0.001)).toBe(true);
-    expect([...ends].some((e) => e >= 1000000)).toBe(true);
+    expect([...ends4].some((e) => e >= 1000000)).toBe(true);
+    expect([...steps5].some((s) => s <= 0.0001)).toBe(true);
+    expect([...steps5].every((s) => s < 1)).toBe(true);
+  });
+
+  it('niveau 6 : des fractions, écrites et dites', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const l = makeLine(6, seeded(seed));
+      expect(l.den).toBeGreaterThanOrEqual(2);
+      expect(l.step).toBeCloseTo(1 / l.den!);
+    }
+    expect(fmtFraction(0.75, 4)).toBe('3/4');
+    expect(fmtFraction(0.5, 4)).toBe('1/2');
+    expect(fmtFraction(2, 4)).toBe('2');
+    expect(fmtFraction(1.5, 2)).toBe('3/2');
+    expect(spokenFraction(0.75, 4)).toBe('trois quarts');
+    expect(spokenFraction(0.5, 2)).toBe('un demi');
+    expect(spokenFraction(2 / 3, 3)).toBe('deux tiers');
+    expect(spokenFraction(3 / 8, 8)).toBe('trois huitièmes');
+    expect(spokenFraction(0.2, 5)).toBe('un cinquième');
+    expect(spokenFraction(0.7, 10)).toBe('sept dixièmes');
   });
 
   it('les nombres demandés tombent sur le pas, entre 5 % et 95 % de la ligne', () => {
@@ -49,7 +71,7 @@ describe('ligne numérique : lignes', () => {
         expect(f).toBeGreaterThanOrEqual(0.04);
         expect(f).toBeLessThanOrEqual(0.96);
         expect(snap(t, line)).toBe(t);
-        expect(String(t)).not.toMatch(/\d{6,}\.|\.\d{5,}/); // pas de 0,30000000000000004
+        if (!line.den) expect(String(t)).not.toMatch(/\d{6,}\.|\.\d{5,}/); // pas de 0,30000000000000004
       }
     }
   });
@@ -81,8 +103,9 @@ describe('ligne numérique : écriture et repères', () => {
         const line = makeLine(level, rng);
         const t = pickTarget(line, rng);
         const d = distractors(t, line, rng);
-        expect(d.length).toBe(3);
-        expect(new Set([t, ...d]).size).toBe(4);
+        // fractions sur une ligne courte (0 → 1 en demis) : moins de 3, l'item « lire » est alors évité
+        if (!line.den) expect(d.length).toBe(3);
+        expect(new Set([t, ...d]).size).toBe(d.length + 1);
         for (const x of d) {
           expect(x).toBeGreaterThanOrEqual(line.start);
           expect(x).toBeLessThanOrEqual(line.end);
@@ -94,8 +117,8 @@ describe('ligne numérique : écriture et repères', () => {
 });
 
 describe('ligne numérique : items', () => {
-  it('cinq niveaux, items valides, pas d’émoji ni de chiffre dans la voix', () => {
-    expect(game.levels).toHaveLength(5);
+  it('six niveaux, items valides, pas d’émoji ni de chiffre dans la voix', () => {
+    expect(game.levels).toHaveLength(6);
     for (const level of LEVELS) {
       for (let seed = 1; seed <= 100; seed++) {
         const item = game.makeItem(level, seeded(seed), []);
@@ -103,6 +126,20 @@ describe('ligne numérique : items', () => {
         expect(item.custom).toBeTypeOf('function');
         expect(item.say).not.toMatch(/\d/);
         expect(item.explain).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe('ligne numérique : déroulé d’une partie', () => {
+  it('première moitié : choisir la bonne proposition ; seconde moitié : placer', () => {
+    for (const level of LEVELS) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const rng = seeded(seed);
+        const kinds = Array.from({ length: 10 }, (_, index) =>
+          game.makeItem(level, rng, [], { index, total: 10 }).key.endsWith(':lire') ? 'lire' : 'placer',
+        );
+        expect(kinds, `niveau ${level}`).toEqual([...Array(5).fill('lire'), ...Array(5).fill('placer')]);
       }
     }
   });

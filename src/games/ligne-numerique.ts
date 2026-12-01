@@ -6,17 +6,19 @@
  *  - placer : un nombre est donné, l'enfant le place sur une ligne dont seuls les deux
  *    bouts sont écrits (tâche d'estimation de Siegler) ; réussi si l'écart est d'au plus
  *    5 % de la longueur de la ligne ;
- *  - lire (un item sur trois) : une flèche montre un point de la ligne, l'enfant choisit
- *    le nombre parmi quatre.
+ *  - lire : une flèche montre un point de la ligne, l'enfant choisit le nombre parmi
+ *    quatre.
+ * Dans une partie, la première moitié des items est à lire, la seconde à placer.
  * Après une erreur, la correction situe le nombre par rapport aux repères (quart,
  * milieu, trois quarts).
  *
  * Niveau 1 : de 0 à 100, 250, 380… jusqu'à 1 000.
  * Niveau 2 : la ligne ne commence pas à 0 (20 à 1 000, 30 à 90…).
  * Niveau 3 : nombres négatifs, de −1 000 (ou −250, −380…) à 0.
- * Niveau 4 : de part et d'autre de 0 (−1 000 à 1 000, −50 à 50, −200 à 800…).
- * Niveau 5 : nombres à virgule (dixièmes, centièmes, millièmes) et grands nombres
- *            (milliers, centaines de milliers, millions).
+ * Niveau 4 : de part et d'autre de 0 (−1 000 à 1 000, −50 à 50, −200 à 800…), et
+ *            grands nombres (milliers, centaines de milliers, millions).
+ * Niveau 5 : nombres à virgule seulement (dixièmes, centièmes, millièmes, dix-millièmes).
+ * Niveau 6 : fractions (demis, tiers, quarts… de 0 à 1, 2 ou 3).
  */
 import { h } from '../ui/dom';
 import { pick, shuffle } from '../core/random';
@@ -25,13 +27,17 @@ import { toFrenchWords } from '../core/french';
 import { quizGame, type QuizGame } from '../portal/quiz';
 import './ligne-numerique.css';
 
-export type Level = 1 | 2 | 3 | 4 | 5;
+export type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Une ligne : ses bouts, et le pas des nombres demandés (1, 0,1, 1 000…). */
+/**
+ * Une ligne : ses bouts, et le pas des nombres demandés (1, 0,1, 1 000…). Pour les
+ * fractions, `den` est le dénominateur et le pas vaut 1/den.
+ */
 export interface Line {
   start: number;
   end: number;
   step: number;
+  den?: number;
 }
 
 /** Écart toléré, en fraction de la longueur de la ligne. */
@@ -42,7 +48,14 @@ const STARTS_2 = [10, 20, 25, 30, 40, 50, 60, 100, 120, 150, 200, 250, 300, 400,
 const ENDS_2 = [90, 100, 120, 150, 200, 300, 400, 500, 600, 750, 800, 900, 1000];
 const NEG_STARTS_4 = [-1000, -500, -300, -250, -200, -100, -50, -20];
 const POS_ENDS_4 = [20, 50, 100, 200, 250, 500, 800, 1000];
-/** Niveau 5 : [début, fin, pas]. */
+/** Niveau 4, grands nombres : [début, fin, pas]. */
+const BIG_4: readonly (readonly [number, number, number])[] = [
+  [0, 10000, 100],
+  [1000, 5000, 50],
+  [0, 100000, 1000],
+  [0, 1000000, 10000],
+];
+/** Niveau 5, nombres à virgule : [début, fin, pas]. */
 const LINES_5: readonly (readonly [number, number, number])[] = [
   [0, 1, 0.01],
   [0, 1, 0.1],
@@ -50,13 +63,19 @@ const LINES_5: readonly (readonly [number, number, number])[] = [
   [2, 3, 0.01],
   [0, 0.1, 0.001],
   [0, 0.01, 0.001],
+  [0, 0.001, 0.0001],
+  [0, 0.01, 0.0001],
+  [1, 1.001, 0.0001],
   [-1, 1, 0.1],
   [-5, 5, 0.5],
-  [0, 10000, 100],
-  [1000, 5000, 50],
-  [0, 100000, 1000],
-  [0, 1000000, 10000],
   [0, 2.5, 0.05],
+];
+/** Niveau 6, fractions : [début, fin, dénominateurs possibles]. */
+const LINES_6: readonly (readonly [number, number, readonly number[]])[] = [
+  [0, 1, [2, 3, 4]],
+  [0, 1, [5, 8, 10]],
+  [0, 2, [2, 3, 4]],
+  [0, 3, [2, 4]],
 ];
 
 export function makeLine(level: Level, rng: () => number): Line {
@@ -71,6 +90,11 @@ export function makeLine(level: Level, rng: () => number): Line {
     case 3:
       return { start: -pick(rng, ENDS_1), end: 0, step: 1 };
     case 4: {
+      // une fois sur trois, une ligne de grands nombres
+      if (rng() < 1 / 3) {
+        const [start, end, step] = pick(rng, BIG_4);
+        return { start, end, step };
+      }
       const start = pick(rng, NEG_STARTS_4);
       // chaque côté du 0 fait au moins 10 % de la ligne
       const end = pick(rng, POS_ENDS_4.filter((e) => e >= -start / 9 && -start >= e / 9));
@@ -80,6 +104,11 @@ export function makeLine(level: Level, rng: () => number): Line {
       const [start, end, step] = pick(rng, LINES_5);
       return { start, end, step };
     }
+    case 6: {
+      const [start, end, dens] = pick(rng, LINES_6);
+      const den = pick(rng, dens);
+      return { start, end, step: 1 / den, den };
+    }
   }
 }
 
@@ -88,6 +117,7 @@ const decimalsOf = (step: number) => (String(step).split('.')[1] ?? '').length;
 
 /** Arrondi au pas, sans erreur de virgule flottante (0,1 + 0,2…). */
 export function snap(x: number, line: Line): number {
+  if (line.den) return Math.round(x * line.den) / line.den;
   const k = Math.round((x - line.start) / line.step);
   return Number((line.start + k * line.step).toFixed(decimalsOf(line.step)));
 }
@@ -110,6 +140,40 @@ export function fmt(n: number): string {
 export function spoken(n: number): string {
   return n < 0 ? `moins ${toFrenchWords(-n)}` : toFrenchWords(n);
 }
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** x = num/den, réduite : [numérateur, dénominateur]. */
+export function asFraction(x: number, den: number): [number, number] {
+  const num = Math.round(x * den);
+  const g = gcd(Math.abs(num), den) || 1;
+  return [num / g, den / g];
+}
+
+const DEN_WORDS: Record<number, [string, string]> = {
+  2: ['demi', 'demis'],
+  3: ['tiers', 'tiers'],
+  4: ['quart', 'quarts'],
+};
+
+/** « 3/4 », « 5/2 » ; un entier reste un entier. */
+export function fmtFraction(x: number, den: number): string {
+  const [n, d] = asFraction(x, den);
+  return d === 1 ? fmt(n) : `${n}/${d}`;
+}
+
+/** « trois quarts », « un demi », « sept huitièmes ». */
+export function spokenFraction(x: number, den: number): string {
+  const [n, d] = asFraction(x, den);
+  if (d === 1) return spoken(n);
+  const [one, many] = DEN_WORDS[d] ?? [`${toFrenchWords(d).replace(/q$/, 'qu').replace(/f$/, 'v').replace(/e$/, '')}ième`, ''];
+  const plural = many || `${one}s`;
+  return `${toFrenchWords(n)} ${n > 1 ? plural : one}`;
+}
+
+/** Écriture et lecture d'un nombre de la ligne (fraction au niveau 6). */
+const show = (x: number, line: Line) => (line.den ? fmtFraction(x, line.den) : fmt(x));
+const say = (x: number, line: Line) => (line.den ? spokenFraction(x, line.den) : spoken(x));
 
 export const fractionOf = (x: number, line: Line) => (x - line.start) / (line.end - line.start);
 
@@ -150,7 +214,7 @@ function drawLine(line: Line): { root: HTMLElement; bar: HTMLElement; layer: HTM
     'div',
     { class: 'nl' },
     bar,
-    h('div', { class: 'nl-ends' }, h('span', {}, fmt(line.start)), h('span', {}, fmt(line.end))),
+    h('div', { class: 'nl-ends' }, h('span', {}, show(line.start, line)), h('span', {}, show(line.end, line))),
   );
   return { root, bar, layer };
 }
@@ -166,32 +230,42 @@ export const game: QuizGame<Level> = {
     { label: 'Jusqu’à 1 000', description: 'la ligne commence à 0 et finit à 100, 250, 380… jusqu’à 1 000' },
     { label: 'Sans le 0 au début', description: 'la ligne ne commence pas à 0 (de 20 à 1 000, de 30 à 90…)' },
     { label: 'Sous zéro', description: 'de −1 000 à 0' },
-    { label: 'Avant et après zéro', description: 'de −1 000 à 1 000' },
-    { label: 'Virgules et millions', description: 'dixièmes, centièmes, millièmes, milliers, millions' },
+    { label: 'Avant et après zéro, millions', description: 'de −1 000 à 1 000, et grands nombres jusqu’au million' },
+    { label: 'Virgules', description: 'dixièmes, centièmes, millièmes, dix-millièmes' },
+    { label: 'Fractions', description: 'demis, tiers, quarts… de 0 à 1, 2 ou 3' },
   ],
-  makeItem(level, rng, recent) {
+  makeItem(level, rng, recent, round) {
+    // première moitié de la partie : lire (choisir la bonne proposition) ; seconde : placer
+    const wantRead = round ? round.index < round.total / 2 : rng() < 1 / 2;
     let line = makeLine(level, rng);
     let target = pickTarget(line, rng);
-    for (let i = 0; i < 10 && recent.includes(`nl:${line.start}:${line.end}:${target}`); i++) {
+    let wrong = distractors(target, line, rng);
+    for (
+      let i = 0;
+      i < 20 && (recent.includes(`nl:${line.start}:${line.end}:${target}`) || (wantRead && wrong.length < 3));
+      i++
+    ) {
       line = makeLine(level, rng);
       target = pickTarget(line, rng);
+      wrong = distractors(target, line, rng);
     }
     const key = `nl:${line.start}:${line.end}:${target}`;
     const f = fractionOf(target, line);
-    const where = `${landmark(f)} de la ligne, entre ${fmt(line.start)} et ${fmt(line.end)}`;
-    const read = rng() < 1 / 3;
+    const where = `${landmark(f)} de la ligne, entre ${show(line.start, line)} et ${show(line.end, line)}`;
+    // lire demande trois mauvaises réponses (impossible sur 0 → 1 en demis)
+    const read = wantRead && wrong.length === 3;
 
     if (read) {
       return {
         key: `${key}:lire`,
         prompt: 'Quel nombre la flèche montre-t-elle ?',
-        say: `Quel nombre la flèche montre-t-elle ? La ligne va de ${spoken(line.start)} à ${spoken(line.end)}.`,
-        explain: `La flèche montre ${fmt(target)} : ${where}.`,
+        say: `Quel nombre la flèche montre-t-elle ? La ligne va de ${say(line.start, line)} à ${say(line.end, line)}.`,
+        explain: `La flèche montre ${show(target, line)} : ${where}.`,
         custom(el, answer) {
           el.classList.add('nl-area');
           const { root, layer } = drawLine(line);
           layer.append(mark(f, 'nl-arrow'));
-          const options = shuffle(rng, [target, ...distractors(target, line, rng)]);
+          const options = shuffle(rng, [target, ...wrong]);
           const choices = h('div', { class: 'nl-choices' });
           for (const x of options) {
             const btn = h(
@@ -206,12 +280,12 @@ export const game: QuizGame<Level> = {
                   btn.classList.add(ok ? 'right' : 'wrong');
                   if (!ok) {
                     choices.querySelector<HTMLElement>(`[data-x="${target}"]`)?.classList.add('right');
-                    layer.append(mark(fractionOf(x, line), 'nl-wrong', fmt(x)));
+                    layer.append(mark(fractionOf(x, line), 'nl-wrong', show(x, line)));
                   }
-                  answer(ok, ok ? undefined : `${fmt(x)} au lieu de ${fmt(target)}`);
+                  answer(ok, ok ? undefined : `${show(x, line)} au lieu de ${show(target, line)}`);
                 },
               },
-              h('span', { class: 'quiz-choice-label' }, fmt(x)),
+              h('span', { class: 'quiz-choice-label' }, show(x, line)),
             );
             btn.dataset.x = String(x);
             choices.append(btn);
@@ -224,9 +298,9 @@ export const game: QuizGame<Level> = {
     return {
       key,
       prompt: 'Place ce nombre sur la ligne.',
-      say: `Place ${spoken(target)} sur la ligne. Elle va de ${spoken(line.start)} à ${spoken(line.end)}.`,
-      stimulus: { text: fmt(target) },
-      explain: `${fmt(target)} se trouve ${where}.`,
+      say: `Place ${say(target, line)} sur la ligne. Elle va de ${say(line.start, line)} à ${say(line.end, line)}.`,
+      stimulus: { text: show(target, line) },
+      explain: `${show(target, line)} se trouve ${where}.`,
       custom(el, answer) {
         el.classList.add('nl-area');
         const { root, bar, layer } = drawLine(line);
@@ -238,7 +312,7 @@ export const game: QuizGame<Level> = {
 
         bar.tabIndex = 0;
         bar.setAttribute('role', 'slider');
-        bar.setAttribute('aria-label', `Ligne de ${fmt(line.start)} à ${fmt(line.end)}`);
+        bar.setAttribute('aria-label', `Ligne de ${show(line.start, line)} à ${show(line.end, line)}`);
         bar.setAttribute('aria-valuemin', '0');
         bar.setAttribute('aria-valuemax', '100');
 
@@ -284,9 +358,9 @@ export const game: QuizGame<Level> = {
               const gap = Math.abs(pos - f);
               const good = gap <= TOLERANCE;
               cursor.classList.add(good ? 'right' : 'wrong');
-              cursor.append(h('span', { class: 'nl-mark-label' }, `≈ ${fmt(placed)}`));
-              layer.append(mark(f, 'nl-target', fmt(target)));
-              answer(good, good ? undefined : `écart de ${Math.round(gap * 100)} % (≈ ${fmt(placed)})`);
+              cursor.append(h('span', { class: 'nl-mark-label' }, `≈ ${show(placed, line)}`));
+              layer.append(mark(f, 'nl-target', show(target, line)));
+              answer(good, good ? undefined : `écart de ${Math.round(gap * 100)} % (≈ ${show(placed, line)})`);
             },
           },
           '✓ Valider',

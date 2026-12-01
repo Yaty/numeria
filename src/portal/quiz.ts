@@ -61,8 +61,11 @@ export interface QuizGame<L extends number = 1 | 2 | 3> {
   silent?: boolean;
   /** Items par partie (10 par défaut). */
   itemsPerRound?: number;
-  /** Fabrique un item ; `recent` = clés des derniers items, à éviter. */
-  makeItem(level: L, rng: () => number, recent: string[]): QuizItem;
+  /**
+   * Fabrique un item ; `recent` = clés des derniers items, à éviter ; `round` = place
+   * de l'item dans la partie (index à partir de 0, sur `total`).
+   */
+  makeItem(level: L, rng: () => number, recent: string[], round?: { index: number; total: number }): QuizItem;
 }
 
 interface QuizState {
@@ -178,7 +181,7 @@ export function quizGame<L extends number = 1 | 2 | 3>(game: QuizGame<L>): GameM
 
         const next = () => {
           if (index >= total) return summary(level, correctCount / total, total);
-          const item = game.makeItem(level as L, rng, state.recent);
+          const item = game.makeItem(level as L, rng, state.recent, { index, total });
           state.recent = [...state.recent, item.key].slice(-30);
           index++;
           showItem(item, index, total, level, (ok) => {
