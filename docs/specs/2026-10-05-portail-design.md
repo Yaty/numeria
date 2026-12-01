@@ -56,10 +56,6 @@ miens et peuvent être revus.
 |---|---|---|
 | Conscience phonologique | Le tambour des sons | compter les sons d'un mot, avec gestes Borel-Maisonny en aide |
 | Langage écrit | Lecture flash | lire un mot présenté brièvement, choisir l'image |
-| | Mots collés | segmenter une phrase écrite sans espaces |
-| Morphosyntaxe et compréhension | Phrases en désordre | remettre les mots dans l'ordre |
-| | Qui fait quoi ? | compréhension de phrases (passives, relatives) avec images |
-| Mémoire et attention | La mémoire des mots | empan auditif : redire une suite de mots |
 | Logico-mathématiques | Numéria | le jeu existant |
 
 Chaque jeu : 3 niveaux, progression automatique (≥ 80 % sur 10 essais → niveau

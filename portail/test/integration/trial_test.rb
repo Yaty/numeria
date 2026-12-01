@@ -13,11 +13,11 @@ class TrialTest < ActionDispatch::IntegrationTest
   end
 
   test "un visiteur joue sans compte : rien n'est envoyé au serveur" do
-    get essai_jeu_path("phrases")
+    get essai_jeu_path("lecture-flash")
     assert_response :success
     config = JSON.parse(css_select("#jeu").first["data-config"])
     assert_nil config["apiBase"]
-    assert_equal "essai-phrases", config["storageKey"]
+    assert_equal "essai-lecture-flash", config["storageKey"]
     assert_equal true, config["adult"]
     assert_equal essai_path, config["exitUrl"]
   end
@@ -28,7 +28,7 @@ class TrialTest < ActionDispatch::IntegrationTest
   end
 
   test "l'essai n'ouvre pas les API des profils" do
-    post api_game_attempts_path(profiles(:lea), "phrases"), params: { attempts: [ { level: 1, item: "x", correct: true } ] }, as: :json
+    post api_game_attempts_path(profiles(:lea), "lecture-flash"), params: { attempts: [ { level: 1, item: "x", correct: true } ] }, as: :json
     assert_response :unauthorized
   end
 end

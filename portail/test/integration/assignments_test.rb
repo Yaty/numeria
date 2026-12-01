@@ -7,13 +7,13 @@ class AssignmentsTest < ActionDispatch::IntegrationTest
 
   def create_link(profile = profiles(:patient), **params)
     sign_in_as users(:pro)
-    post pro_patient_assignments_path(profile), params: { slug: "phrases", level: "2", days: "14", message: "Deux parties par jour" }.merge(params)
+    post pro_patient_assignments_path(profile), params: { slug: "lecture-flash", level: "2", days: "14", message: "Deux parties par jour" }.merge(params)
     profile.assignments.order(:id).last
   end
 
   test "l'orthophoniste crée un lien d'exercice pour un patient" do
     a = create_link
-    assert_equal "phrases", a.game_slug
+    assert_equal "lecture-flash", a.game_slug
     assert_equal 2, a.level
     assert_in_delta 14.days.from_now, a.expires_at, 1.minute
     assert_equal 32, a.token.size
@@ -21,8 +21,8 @@ class AssignmentsTest < ActionDispatch::IntegrationTest
 
   test "niveau proposé selon le nombre de niveaux du jeu" do
     assert_equal 5, create_link(slug: "ligne-numerique", level: "5").level
-    assert_nil create_link(slug: "phrases", level: "5").level # 3 niveaux : automatique
-    a = Assignment.new(profile: profiles(:patient), created_by: users(:pro), game_slug: "phrases", level: 4, expires_at: 1.day.from_now)
+    assert_nil create_link(slug: "lecture-flash", level: "5").level # 3 niveaux : automatique
+    a = Assignment.new(profile: profiles(:patient), created_by: users(:pro), game_slug: "lecture-flash", level: 4, expires_at: 1.day.from_now)
     assert_not a.valid?
     assert a.errors.key?(:level)
   end
@@ -32,7 +32,7 @@ class AssignmentsTest < ActionDispatch::IntegrationTest
     reset!
     get exercice_path(a.token)
     assert_response :success
-    assert_match "Phrases en désordre", response.body
+    assert_match "Lecture flash", response.body
     assert_match "Deux parties par jour", response.body
     assert_equal "no-referrer", response.headers["Referrer-Policy"]
     get exercice_jeu_path(a.token)
@@ -86,7 +86,7 @@ class AssignmentsTest < ActionDispatch::IntegrationTest
 
   test "un orthophoniste ne crée pas de lien pour le patient d'un autre" do
     sign_in_as users(:pro)
-    post pro_patient_assignments_path(profiles(:patient_autre)), params: { slug: "phrases" }
+    post pro_patient_assignments_path(profiles(:patient_autre)), params: { slug: "lecture-flash" }
     assert_response :not_found
     assert_empty profiles(:patient_autre).assignments
   end

@@ -9,10 +9,10 @@ class VoicesTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_equal "fr_FR-tom-medium", users(:pro).reload.voice
 
-    get jeu_path(profiles(:patient), "phrases")
+    get jeu_path(profiles(:patient), "lecture-flash")
     assert_equal "fr_FR-tom-medium", JSON.parse(css_select("#jeu").first["data-config"])["voice"]
 
-    post pro_patient_assignments_path(profiles(:patient)), params: { slug: "phrases" }
+    post pro_patient_assignments_path(profiles(:patient)), params: { slug: "lecture-flash" }
     token = profiles(:patient).assignments.last.token
     reset!
     get exercice_jeu_path(token)

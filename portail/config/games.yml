@@ -5,7 +5,6 @@ categories:
   - { slug: ecrit, name: "Langage écrit", emoji: "📖", description: "Lire vite et bien, repérer les mots dans la phrase." }
   - { slug: morphologie, name: "Morphologie", emoji: "🌱", description: "Comment les mots se construisent : familles, préfixes, suffixes." }
   - { slug: syntaxe, name: "Morphosyntaxe et compréhension", emoji: "🗣️", description: "Construire et comprendre des phrases." }
-  - { slug: memoire, name: "Mémoire et attention", emoji: "🧠", description: "Retenir et redire." }
   - { slug: maths, name: "Logico-mathématiques", emoji: "🔢", description: "Nombres, quantités, calcul et raisonnement." }
 
 games:
@@ -30,17 +29,6 @@ games:
       - "Discrimination visuelle fine entre mots proches (attaque, rime, lettres miroirs b/d/p)"
       - "Constitution du lexique orthographique (mots irréguliers)"
     levels: ["Mots simples (1,5 s)", "Graphèmes complexes (0,9 s)", "Mots irréguliers et longs (0,5 s)"]
-  - slug: mots-colles
-    title: "Mots collés"
-    emoji: "✂️"
-    category: ecrit
-    description: "Les mots de la phrase sont collés : touche entre les lettres pour les séparer."
-    objectives:
-      - "Segmentation lexicale à l’écrit, notion de mot graphique"
-      - "Repérage des mots grammaticaux élidés (l’, j’, s’, n’, m’)"
-      - "Segmentations homophones (ils ont / il sont, mon oncle)"
-      - "Mots composés et mots-unités (aujourd’hui, grand-mère)"
-    levels: ["3 mots courts", "4 à 6 mots, élisions", "Phrases longues, pièges"]
   - slug: tambour
     title: "Le tambour des sons"
     emoji: "🥁"
@@ -63,26 +51,6 @@ games:
       - "Localisation du phonème : début, milieu, fin"
       - "Appui sur les gestes Borel-Maisonny (lien son-geste)"
     levels: ["On entend le son ou pas", "Lequel de deux sons proches", "Au début, au milieu ou à la fin"]
-  - slug: phrases
-    title: "Phrases en désordre"
-    emoji: "🧱"
-    category: syntaxe
-    description: "Les mots d’une phrase sont mélangés : remets-les dans le bon ordre."
-    objectives:
-      - "Ordre canonique des constituants (sujet-verbe-complément)"
-      - "Place de l’adjectif, du déterminant et de la négation"
-      - "Structures complexes : subordonnées, relatives, pronoms clitiques, interrogatives"
-    levels: ["3 à 4 mots", "5 à 7 mots", "7 à 10 mots"]
-  - slug: qui-fait-quoi
-    title: "Qui fait quoi ?"
-    emoji: "🐶"
-    category: syntaxe
-    description: "Écoute la phrase et trouve quel animal fait l’action… ou la subit."
-    objectives:
-      - "Compréhension des rôles thématiques (agent / patient) en phrases réversibles"
-      - "Phrases non canoniques : passives, clivées, relatives enchâssées"
-      - "Négation et ordre temporel (avant de, après avoir)"
-    levels: ["Phrases actives", "Passives et clivées", "Relatives, négation, ordre temporel"]
   - slug: qui-ou-quand
     title: "Qui, où, quand, quoi ?"
     emoji: "🔎"
@@ -94,27 +62,6 @@ games:
       - "Reprises anaphoriques (pronoms sans antécédent explicite) et subordonnées"
       - "Résister aux perturbateurs (mot du texte repris hors contexte, double sens)"
     levels: ["Textes courts (cycle 2)", "Pronoms et subordonnées", "Textes plus longs (cycle 3)", "Experts (cycle 3, SEGPA)"]
-  - slug: memoire
-    title: "La mémoire des mots"
-    emoji: "🧠"
-    category: memoire
-    description: "Écoute une suite de mots sans les voir, puis touche les images dans le même ordre."
-    objectives:
-      - "Empan auditivo-verbal endroit (rappel sériel par reconnaissance d’images, sans production orale)"
-      - "Attention auditive soutenue, maintien de l’ordre sériel"
-      - "Effet de similarité phonologique (boucle phonologique)"
-      - "Empan envers (mémoire de travail avec manipulation)"
-    levels: ["Empan 2 à 3, mots courts", "Empan 3 à 4", "Empan 4 à 5 (mots qui riment) ou à l’envers"]
-  - slug: combien
-    title: "Combien ?"
-    emoji: "🎲"
-    category: maths
-    description: "Reconnaître des quantités d’un coup d’œil, comparer des collections et placer des nombres sur une ligne."
-    objectives:
-      - "Subitizing (1 à 5) et reconnaissance de configurations canoniques (dé, doigts, boîte de dix)"
-      - "Système numérique approximatif : comparaison de collections avec inhibition de l’indice de taille"
-      - "Ligne numérique mentale ; comparaison de nombres à deux chiffres (valeur positionnelle)"
-    levels: ["Subitizing 1 à 5", "Configurations 4 à 10, comparaison de collections", "Ligne numérique, comparaison de nombres"]
   - slug: ligne-numerique
     title: "La ligne numérique"
     emoji: "📏"
