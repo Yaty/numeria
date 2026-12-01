@@ -1,0 +1,22 @@
+<% content_for :title, "Essayer les jeux" %>
+<% content_for :main_class, "page kids" %>
+<div class="catalogue-head">
+  <span class="avatar big">🦉</span>
+  <h1>Essayez les jeux, sans compte</h1>
+  <%= link_to "Créer un compte", new_inscription_path, class: "btn ghost small" %>
+</div>
+<p class="muted">Mode essai : la progression reste dans ce navigateur, aucune statistique n’est enregistrée.</p>
+<% @categories.each do |category, games| %>
+  <section class="catalogue-section">
+    <h2><%= category.emoji %> <%= category.name %></h2>
+    <div class="game-grid">
+      <% games.each do |g| %>
+        <%= link_to essai_jeu_path(g.slug), class: "game-card" do %>
+          <span class="game-card-emoji"><%= g.emoji %></span>
+          <strong><%= g.title %></strong>
+          <small><%= g.description %></small>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

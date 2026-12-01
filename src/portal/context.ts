@@ -12,8 +12,10 @@ export interface PortalConfig {
   adult: boolean;
   state: unknown;
   settings: Record<string, unknown>;
-  /** URL de base : POST {base}/state, {base}/settings, {base}/attempts */
-  apiBase: string;
+  /** URL de base : POST {base}/state, {base}/settings, {base}/attempts.
+   *  null : essai sans compte, état et réglages dans le navigateur (storageKey). */
+  apiBase: string | null;
+  storageKey?: string;
   exitUrl: string;
   /** Voix neuronale choisie par le compte (null : voix par défaut de l'appareil). */
   voice?: string | null;
@@ -35,7 +37,48 @@ async function post(url: string, body: unknown, keepalive = false): Promise<void
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
+function readLocal(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+function writeLocal(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* stockage plein ou interdit : l'essai continue sans sauvegarde */
+  }
+}
+
+/** Essai sans compte : rien ne part au serveur, les essais ne sont pas gardés. */
+function localContext(cfg: PortalConfig): GameContext & { flush(): void } {
+  const key = cfg.storageKey ?? `essai-${cfg.slug}`;
+  return {
+    slug: cfg.slug,
+    profile: cfg.profile,
+    mode: cfg.mode,
+    adult: cfg.adult,
+    state: readLocal(key),
+    settings: (readLocal(`${key}-reglages`) as Record<string, unknown> | null) ?? {},
+    saveState: (state) => writeLocal(key, state),
+    saveSettings(settings) {
+      this.settings = settings;
+      writeLocal(`${key}-reglages`, settings);
+    },
+    record: () => {},
+    speak: (t) => speak(t),
+    exit: () => {
+      window.location.href = cfg.exitUrl;
+    },
+    flush: () => {},
+  };
+}
+
 export function portalContext(cfg: PortalConfig): GameContext & { flush(): void } {
+  if (cfg.apiBase === null) return localContext(cfg);
   let pending: AttemptRecord[] = [];
   let stateToSave: unknown = undefined;
   let stateTimer = 0;

@@ -18,6 +18,10 @@ Rails.application.routes.draw do
     post :attempts
   end
 
+  # Essai sans compte : tous les jeux, progression gardée dans le navigateur
+  get "essai" => "trial#catalogue", as: :essai
+  get "essai/:slug" => "trial#game", as: :essai_jeu
+
   # Exercice envoyé par l'orthophoniste (sans compte)
   scope "e/:token", controller: :assignments do
     get "/" => :show, as: :exercice
