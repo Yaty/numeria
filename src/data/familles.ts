@@ -5,12 +5,15 @@
  * accepte une réponse sans accents ni majuscules (« deneiger » → déneiger, la bonne
  * orthographe est montrée), au pluriel ou au féminin régulier (+s, +x, +e, +es), et
  * en -é à la place de -er (« dégonflé » → dégonfler).
- * Les formes conjuguées ne comptent pas.
+ * Toutes les formes fléchies comptent aussi (« mange », « mangé » pour manger ;
+ * « chevaux » pour cheval) : voir familles-formes.ts, tiré de Lexique.
  *
  * Niveau 1 : familles transparentes du quotidien (dent → dentiste).
  * Niveau 2 : familles plus grandes, préfixes et suffixes variés (terre → atterrir),
  * radicaux qui changent de forme (pied → piéton, pédale ; mer → marin).
  */
+
+import { FORMES } from './familles-formes';
 
 export interface Family {
   word: string;
@@ -22,62 +25,63 @@ const f = (word: string, members: string): Family => ({ word, members: members.s
 export const FAMILIES: Record<1 | 2, readonly Family[]> = {
   1: [
     f('gonfle', 'gonfler, gonflable, gonflage, gonflement, gonfleur, gonflé, dégonfler, dégonflé, regonfler'),
-    f('dent', 'dentiste, dentaire, dentier, dentifrice, dentition'),
+    f('dent', 'dentiste, dentaire, dentier, dentifrice, dentition, édenté, denture, dentelé, cure-dent'),
     f('jardin', 'jardiner, jardinier, jardinière, jardinage, jardinet'),
     f('lait', 'laitier, laitière, laiterie, laitage, laiteux, allaiter, allaitement'),
-    f('chanter', 'chant, chanteur, chanteuse, chanson, chansonnette, chantonner, enchanter, enchanté, déchanter, rechanter'),
-    f('neige', 'neiger, enneigé, neigeux, enneigement, déneiger, déneigement, déneigeuse'),
-    f('laver', 'lavage, lavabo, lavable, lavoir, laverie, laveur, délaver, relaver, lave-vaisselle, lave-linge, lavette'),
-    f('nager', 'nage, nageur, nageuse, nageoire, natation'),
+    f('chanter', 'chant, chanteur, chanteuse, chanson, chansonnette, chantonner, enchanter, enchanté, déchanter, rechanter, chantant, enchanteur, enchantement, désenchantement, chansonnier'),
+    f('neige', 'neiger, enneigé, neigeux, enneigement, déneiger, déneigement, déneigeuse, enneiger, chasse-neige'),
+    f('laver', 'lavage, lavabo, lavable, lavoir, laverie, laveur, délaver, relaver, lave-vaisselle, lave-linge, lavette, délavé, lavandière'),
+    f('nager', 'nage, nageur, nageuse, nageoire, natation, surnager'),
     f('coller', 'colle, collage, collant, décoller, décollage, recoller, autocollant'),
-    f('couper', 'coupe, coupure, coupant, découper, découpage, recouper, coupe-ongles'),
+    f('couper', 'coupe, coupure, coupant, découper, découpage, recouper, coupe-ongles, découpe, découpure, entrecouper, couperet, coupe-papier, recoupement'),
     f('dessin', 'dessiner, dessinateur, dessinatrice, redessiner'),
-    f('glace', 'glacier, glacière, glacé, glacial, glaçon, glacer, verglas, glaciaire'),
+    f('glace', 'glacier, glacière, glacé, glacial, glaçon, glacer, verglas, glaciaire, essuie-glace'),
     f('sucre', 'sucrer, sucré, sucrier, sucrerie, sucrette'),
-    f('porter', 'porteur, portable, portage, apporter, emporter, transporter, transport, importer, exporter, rapporter, reporter, supporter, comporter'),
+    f('porter', 'porteur, portable, portage, apporter, emporter, transporter, transport, importer, exporter, rapporter, reporter, supporter, comporter, portée, remporter, reportage, support, supportable, insupportable, porte-monnaie, porte-bonheur, porte-clés, porte-bagages, porte-avions, porte-voix, portemanteau, portefeuille, transporteur, emportement, apport, colporter, colporteur, déporter, portatif, triporteur, comportement, porteuse, importation, exportation, rapport'),
+    f('bas', 'basse, bassement, bassesse, baisser, baisse, abaisser, abaissement, rabaisser, rebaisser, surbaissé, soubassement, contrebas, contrebasse, là-bas, ici-bas, bas-côté, bas-fond, bas-relief, bas-ventre, basse-cour, branle-bas'),
   ],
   2: [
-    f('fleur', 'fleurir, fleuri, fleuriste, fleurette, refleurir, défleurir, floraison, floral'),
-    f('jouer', 'jeu, joueur, joueuse, jouet, déjouer, rejouer, enjeu, jouable, injouable'),
-    f('terre', 'terrain, terrestre, terrier, enterrer, enterrement, déterrer, atterrir, atterrissage, souterrain, territoire, terreau, terrasse, extraterrestre, parterre'),
-    f('long', 'longue, longueur, allonger, allongement, rallonger, rallonge, longer, longtemps, longuement, prolonger, prolongation'),
-    f('blanc', 'blanche, blancheur, blanchir, blanchisserie, blanchâtre, blanchiment'),
-    f('rouge', 'rougir, rougeur, rougeole, rougeâtre, rouget, rougeaud, rouge-gorge'),
-    f('dormir', 'dortoir, dormeur, dormeuse, endormir, endormi, endormissement, rendormir'),
-    f('feuille', 'feuillage, feuillu, effeuiller, feuilleton, feuilleter, feuillet, mille-feuille'),
-    f('tourner', 'tour, tournant, tournure, tournée, retour, retourner, détour, détourner, contourner, entourer, autour, tournevis, tournesol, tournoyer'),
-    f('peindre', 'peinture, peintre, peint, repeindre, dépeindre'),
-    f('vent', 'venter, venteux, ventilateur, ventiler, ventilation, éventail, paravent'),
+    f('fleur', 'fleurir, fleuri, fleuriste, fleurette, refleurir, défleurir, floraison, floral, effleurer, chou-fleur, florissant, flore'),
+    f('jouer', 'jeu, joueur, joueuse, jouet, déjouer, rejouer, enjeu, jouable, injouable, hors-jeu, joujou, enjoué'),
+    f('terre', 'terrain, terrestre, terrier, enterrer, enterrement, déterrer, atterrir, atterrissage, souterrain, territoire, terreau, terrasse, extraterrestre, parterre, terrien, terreux, terre-plein, extra-terrestre, terroir, terrine, terrer, terrassier'),
+    f('long', 'longue, longueur, allonger, allongement, rallonger, rallonge, longer, longtemps, longuement, prolonger, prolongation, prolongement, longue-vue, longévité'),
+    f('blanc', 'blanche, blancheur, blanchir, blanchisserie, blanchâtre, blanchiment, blanchisseur, fer-blanc, blanc-bec'),
+    f('rouge', 'rougir, rougeur, rougeole, rougeâtre, rouget, rougeaud, rouge-gorge, rougeoyer, rougeoiement, rougissant, infrarouge'),
+    f('dormir', 'dortoir, dormeur, dormeuse, endormir, endormi, endormissement, rendormir, dormant'),
+    f('feuille', 'feuillage, feuillu, effeuiller, feuilleton, feuilleter, feuillet, mille-feuille, portefeuille, chèvrefeuille, feuilleté'),
+    f('tourner', 'tour, tournant, tournure, tournée, retour, retourner, détour, détourner, contourner, entourer, autour, tournevis, tournesol, tournoyer, demi-tour, contour, alentour, entourage, tournage, tournoi, tourneur, tourniquet, tournis, retournement, détournement, pourtour, tourne-disque, incontournable, aller-retour, tournoiement'),
+    f('peindre', 'peinture, peintre, peint, repeindre, dépeindre, peinturlurer'),
+    f('vent', 'venter, venteux, ventilateur, ventiler, ventilation, éventail, paravent, auvent, contrevent, éventer'),
     f('pluie', 'pleuvoir, pluvieux, parapluie, pluviomètre, pleuvoter, pluvial'),
-    f('mont', 'montagne, montagnard, monter, montée, montant, remonter, démonter, surmonter, monticule, amont'),
+    f('mont', 'montagne, montagnard, monter, montée, montant, remonter, démonter, surmonter, monticule, amont, monture, montage, remontée, monteur, insurmontable, promontoire, montagneux, passe-montagne, monte-charge'),
     f('ami', 'amie, amitié, amical, amicale, amicalement, inamical'),
-    f('fort', 'forte, force, fortement, forteresse, fortifier, renforcer, renfort, effort, efforcer'),
+    f('fort', 'forte, force, fortement, forteresse, fortifier, renforcer, renfort, effort, efforcer, confort, confortable, inconfortable, réconfort, réconforter, coffre-fort, contrefort, forcer, forcément, fortification, fortin, conforter'),
     f('sel', 'salé, saler, salière, dessaler, salin, saline, salaison, salure'),
     f('marché', 'marchand, marchande, marchandise, marchander, marchandage, supermarché, hypermarché'),
-    f('herbe', 'herbier, herbivore, herbage, herbacé, herbeux, désherber, désherbant, désherbage, herboriste'),
-    f('pied', 'piéton, piétonne, piétiner, piétinement, trépied, pédale, pédaler, pédestre, pédicure, cale-pied'),
-    f('main', 'manuel, manuellement, manette, manier, manipuler, manipulation, menotte, maintenir, manucure, manœuvre'),
+    f('herbe', 'herbier, herbivore, herbage, herbacé, herbeux, désherber, désherbant, désherbage, herboriste, herbu'),
+    f('pied', 'piéton, piétonne, piétiner, piétinement, trépied, pédale, pédaler, pédestre, pédicure, cale-pied, marchepied, plain-pied, croche-pied, cloche-pied, casse-pieds, pédalier'),
+    f('main', 'manuel, manuellement, manette, manier, manipuler, manipulation, menotte, maintenir, manucure, manœuvre, maniement, maniable, manuscrit, maintien, main-d’œuvre, baisemain, sous-main, mainmise, manufacture'),
     f('mer', 'marin, marine, maritime, amerrir, amerrissage, sous-marin, outre-mer'),
     f('lire', 'lecture, lecteur, lectrice, lisible, illisible, lisiblement, relire, relecture, liseuse'),
-    f('jour', 'journée, journal, journaliste, journalier, bonjour, aujourd’hui, toujours, séjour, ajourner, abat-jour'),
-    f('soleil', 'ensoleillé, ensoleillement, solaire, parasol, tournesol, solarium'),
-    f('lune', 'lunaire, alunir, alunissage, lunette, luné, lundi'),
-    f('nuit', 'nuitée, minuit, nocturne, nuitamment'),
-    f('cheval', 'chevalier, chevalet, chevaucher, chevauchée, chevalin, cavalier, cavalière, cavalerie'),
-    f('rire', 'rieur, rieuse, sourire, risible, dérisoire, dérision'),
+    f('jour', 'journée, journal, journaliste, journalier, bonjour, aujourd’hui, toujours, séjour, ajourner, abat-jour, séjourner, contre-jour, demi-journée, demi-jour, journalisme, journellement'),
+    f('soleil', 'ensoleillé, ensoleillement, solaire, parasol, tournesol, solarium, ensoleiller, insolation'),
+    f('lune', 'lunaire, alunir, alunissage, lunette, luné, lundi, demi-lune, lunatique'),
+    f('nuit', 'nuitée, minuit, nocturne, nuitamment, noctambule'),
+    f('cheval', 'chevalier, chevalet, chevaucher, chevauchée, chevalin, cavalier, cavalière, cavalerie, cavaler, cavale, cavalcade, chevalière, chevalerie, chevaleresque'),
+    f('rire', 'rieur, rieuse, sourire, risible, dérisoire, dérision, souriant'),
     f('école', 'écolier, écolière, scolaire, scolarité, scolariser, préscolaire'),
-    f('bord', 'border, bordure, déborder, débordement, aborder, abord, abordable, rebord'),
+    f('bord', 'border, bordure, déborder, débordement, aborder, abord, abordable, rebord, débordant, abordage, hors-bord'),
     f('arbre', 'arbuste, arbrisseau, arboré, arboriculteur, arborescent'),
-    f('riche', 'richesse, richement, enrichir, enrichissement'),
-    f('bois', 'boisé, boiserie, déboiser, déboisement, reboiser, reboisement, sous-bois'),
-    f('chaud', 'chaude, chaleur, chaleureux, chaleureusement, chaudement, chaudière, chauffer, chauffage, chauffeur, réchauffer, réchauffement, échauffer, chauffe-eau'),
-    f('froid', 'froide, froideur, froidement, refroidir, refroidissement, refroidi'),
-    f('grand', 'grande, grandeur, grandir, grandement, agrandir, agrandissement, grandiose, grand-père, grand-mère, grands-parents'),
-    f('nom', 'nommer, renommer, renommée, dénommer, surnom, surnommer, prénom, pronom, nominal'),
+    f('riche', 'richesse, richement, enrichir, enrichissement, richissime, enrichissant'),
+    f('bois', 'boisé, boiserie, déboiser, déboisement, reboiser, reboisement, sous-bois, boiser'),
+    f('chaud', 'chaude, chaleur, chaleureux, chaleureusement, chaudement, chaudière, chauffer, chauffage, chauffeur, réchauffer, réchauffement, échauffer, chauffe-eau, réchaud, chaudron, surchauffer, chauffard, chaufferie, échauffement'),
+    f('froid', 'froide, froideur, froidement, refroidir, refroidissement, refroidi, sang-froid, froidure'),
+    f('grand', 'grande, grandeur, grandir, grandement, agrandir, agrandissement, grandiose, grand-père, grand-mère, grands-parents, grandissant, grand-oncle, grand-tante, grand-papa, grand-route, grand-rue, arrière-grand-père, arrière-grand-mère'),
+    f('nom', 'nommer, renommer, renommée, dénommer, surnom, surnommer, prénom, pronom, nominal, renom, innommable, prénommer, nomination, dénomination'),
     f('roi', 'royal, royale, royaume, royauté, royalement, vice-roi'),
-    f('poisson', 'poissonnier, poissonnière, poissonnerie, poissonneux'),
-    f('fer', 'ferraille, ferrailleur, ferrer, ferronnier, ferronnerie, ferroviaire, ferreux, ferrure'),
-    f('vie', 'vivre, vivant, vivante, survivre, survivant, revivre, vital, vitalité, vivace, vivement'),
+    f('poisson', 'poissonnier, poissonnière, poissonnerie, poissonneux, poisson-chat'),
+    f('fer', 'ferraille, ferrailleur, ferrer, ferronnier, ferronnerie, ferroviaire, ferreux, ferrure, fer-blanc, maréchal-ferrant'),
+    f('vie', 'vivre, vivant, vivante, survivre, survivant, revivre, vital, vitalité, vivace, vivement, survie, eau-de-vie, savoir-vivre, raviver, vivacité, vivifier, vivifiant, vivable, invivable, vivoter, vivier'),
   ],
 };
 
@@ -101,6 +105,15 @@ const variants = (n: string, keepAccents: boolean) => {
   return [...forms, e, `${e}e`, `${e}s`, `${e}es`];
 };
 
+/** Toutes les formes acceptées pour un mot : variantes régulières et formes de Lexique. */
+const formsOf = (word: string, keepAccents: boolean): string[] => {
+  const listed = FORMES[word.replace(/’/g, "'")];
+  const n = normalize(word, keepAccents);
+  // Si Lexique connaît le mot, ses formes remplacent le pluriel/féminin deviné
+  // (sinon « jardine » passerait pour une forme de « jardin » au lieu de « jardiner »).
+  return listed ? [n, ...listed.split('|').map((x) => normalize(x, keepAccents))] : variants(n, keepAccents);
+};
+
 export type Check =
   | { ok: true; member: string }
   | { ok: false; reason: 'vide' | 'depart' | 'deja' | 'inconnu'; member?: string };
@@ -115,7 +128,7 @@ export function checkAnswer(family: Family, typed: string, found: readonly strin
   for (const keep of [true, false]) {
     const n = normalize(typed, keep);
     const same = (m: string) => normalize(m, keep) === n;
-    const like = (m: string) => variants(normalize(m, keep), keep).includes(n);
+    const like = (m: string) => formsOf(m, keep).includes(n);
     // un mot de la liste tel quel passe avant les variantes (« amie », famille de « ami »)
     const member = family.members.find(same) ?? (like(family.word) ? undefined : family.members.find(like));
     if (member) return found.includes(member) ? { ok: false, reason: 'deja', member } : { ok: true, member };

@@ -4,7 +4,7 @@
  * Un mot apparaît (« gonfle ») : on tape le plus de mots possible de la même famille
  * (gonfler, gonflable, dégonfler…). Chaque mot rapporte des points, de plus en plus
  * dans une même famille (10, 20, 30…) : chercher loin paie plus que passer. On peut
- * passer au mot suivant à tout moment. Chaque joueur a 3 minutes, à tour de rôle sur
+ * passer au mot suivant à tout moment. Chaque joueur a 1, 2, 3 ou 5 minutes (au choix), à tour de rôle sur
  * le même appareil ; à la fin, le classement. Après chaque tour, les mots trouvés et
  * ceux qu'on aurait pu trouver. Les joueurs peuvent aussi créer leurs propres familles
  * (« Nos familles »), gardées dans le profil.
@@ -18,6 +18,8 @@ import { FAMILIES, MAX_CUSTOM, checkAnswer, parseFamily, pointsFor, type Family 
 import type { GameModule } from '../portal/types';
 import './familles.css';
 
+/** Durées proposées pour un tour, en secondes ; 3 minutes par défaut. */
+export const DURATIONS = [60, 120, 180, 300] as const;
 export const TURN_SECONDS = 180;
 export const MAX_PLAYERS = 6;
 type Level = 1 | 2;
@@ -41,6 +43,8 @@ interface Player {
 interface State {
   best: Partial<Record<Deck, number>>;
   custom: Family[];
+  /** Durée d'un tour choisie, en secondes. */
+  seconds?: number;
 }
 
 const MESSAGES = {
@@ -62,7 +66,11 @@ const game: GameModule = {
   mount(el, ctx) {
     const rng = seeded(Date.now() % 2147483647);
     const saved = ctx.state as Partial<State> | null;
-    const state: State = { best: { ...(saved?.best ?? {}) }, custom: [...(saved?.custom ?? [])] };
+    const state: State = { best: { ...(saved?.best ?? {}) }, custom: [...(saved?.custom ?? [])], seconds: saved?.seconds };
+    const seconds = () => (DURATIONS as readonly number[]).includes(state.seconds ?? 0) ? state.seconds! : TURN_SECONDS;
+    /** Durée fixée au début de la partie : la même pour tous les joueurs. */
+    let gameSeconds = TURN_SECONDS;
+    const minutes = (s: number) => (s === 60 ? '1 minute' : `${s / 60} minutes`);
     const forced = [1, 2].includes(ctx.settings.level as number) ? (ctx.settings.level as Level) : null;
     let level: Deck = forced ?? 1;
     const deckOf = (d: Deck) => (d === 'perso' ? state.custom : FAMILIES[d]);
@@ -123,13 +131,38 @@ const game: GameModule = {
           ),
         ),
       );
+      const durations = h(
+        'div',
+        { class: 'fam-durations', role: 'group', 'aria-label': 'Temps par joueur' },
+        DURATIONS.map((d) =>
+          h(
+            'button',
+            {
+              class: `btn ghost fam-duration ${d === seconds() ? 'current' : ''}`,
+              type: 'button',
+              'aria-pressed': String(d === seconds()),
+              onclick: (e: Event) => {
+                state.seconds = d;
+                ctx.saveState(state);
+                durations.querySelectorAll('.fam-duration').forEach((b) => {
+                  b.classList.toggle('current', b === e.currentTarget);
+                  b.setAttribute('aria-pressed', String(b === e.currentTarget));
+                });
+              },
+            },
+            `${d / 60} min`,
+          ),
+        ),
+      );
       screen(
         h('h1', {}, 'La course aux familles'),
-        h('p', { class: 'quiz-instructions' }, 'Un mot apparaît : écris le plus de mots possible de la même famille. Plus tu en trouves pour un mot, plus ça rapporte. Tu peux passer au mot suivant. Chaque joueur a 3 minutes.'),
+        h('p', { class: 'quiz-instructions' }, 'Un mot apparaît : écris le plus de mots possible de la même famille. Plus tu en trouves pour un mot, plus ça rapporte. Tu peux passer au mot suivant.'),
         h('h2', { class: 'fam-sub' }, 'Joueurs'),
         list,
         add,
         levels,
+        h('h2', { class: 'fam-sub' }, 'Temps par joueur'),
+        durations,
         forced === null
           ? h('button', { class: 'btn ghost', type: 'button', onclick: () => editor(readNames()) }, '✏️ Ajouter une famille')
           : null,
@@ -144,6 +177,7 @@ const game: GameModule = {
                 score: 0,
                 played: [],
               }));
+              gameSeconds = seconds();
               turnIntro(players, 0);
             },
           },
@@ -242,20 +276,23 @@ const game: GameModule = {
       screen(
         players.length > 1 ? h('p', { class: 'fam-turn' }, `Joueur ${index + 1} sur ${players.length}`) : null,
         h('h1', {}, players.length > 1 ? `À toi, ${p.name} !` : 'Prêt ?'),
-        h('p', { class: 'quiz-instructions' }, '3 minutes pour trouver le plus de mots de la même famille.'),
+        h('p', { class: 'quiz-instructions' }, players.length > 1
+            ? `Chaque joueur a ${minutes(gameSeconds)} pour trouver le plus de mots de la même famille.`
+            : `${minutes(gameSeconds)} pour trouver le plus de mots de la même famille.`),
         h('button', { class: 'btn primary big', type: 'button', onclick: () => turn(players, index) }, '▶ C’est parti'),
       );
     }
 
-    /** Un tour de 3 minutes. */
+    /** Un tour, de la durée choisie. */
     function turn(players: Player[], index: number): void {
       const p = players[index];
       const deck = shuffle(rng, deckOf(level));
       let current = -1;
       let played: Played;
-      const ends = performance.now() + TURN_SECONDS * 1000;
+      const total = gameSeconds;
+      const ends = performance.now() + total * 1000;
 
-      const clock = h('span', { class: 'fam-clock' }, time(TURN_SECONDS));
+      const clock = h('span', { class: 'fam-clock' }, time(total));
       const score = h('span', { class: 'fam-score' }, `${p.score} pts`);
       const word = h('div', { class: 'fam-word', 'aria-live': 'polite' });
       const input = h('input', {

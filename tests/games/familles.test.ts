@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FAMILIES, checkAnswer, normalize, parseFamily, pointsFor } from '../../src/data/familles';
-import { ranking } from '../../src/games/familles';
+import { DURATIONS, TURN_SECONDS, ranking } from '../../src/games/familles';
 
 const all = Object.values(FAMILIES).flat();
 const fam = (w: string) => all.find((f) => f.word === w)!;
@@ -49,6 +49,32 @@ describe('familles de mots : réponses', () => {
     expect(checkAnswer(fam('laver'), 'lavé', [])).toMatchObject({ ok: false, reason: 'depart' });
   });
 
+  it('accepte toutes les formes conjuguées, et les pluriels et féminins irréguliers', () => {
+    expect(checkAnswer(fam('jardin'), 'jardine', [])).toEqual({ ok: true, member: 'jardiner' });
+    expect(checkAnswer(fam('jardin'), 'jardinions', [])).toEqual({ ok: true, member: 'jardiner' });
+    expect(checkAnswer(fam('jardin'), 'jardinerons', [])).toEqual({ ok: true, member: 'jardiner' });
+    expect(checkAnswer(fam('chaud'), 'réchauffait', [])).toEqual({ ok: true, member: 'réchauffer' });
+    expect(checkAnswer(fam('long'), 'allongeons', [])).toEqual({ ok: true, member: 'allonger' });
+    expect(checkAnswer(fam('riche'), 'enrichissons', [])).toEqual({ ok: true, member: 'enrichir' });
+    expect(checkAnswer(fam('dormir'), 'endort', [])).toEqual({ ok: true, member: 'endormir' });
+    expect(checkAnswer(fam('peindre'), 'repeignent', [])).toEqual({ ok: true, member: 'repeindre' });
+    expect(checkAnswer(fam('pluie'), 'pleut', [])).toEqual({ ok: true, member: 'pleuvoir' });
+    expect(checkAnswer(fam('jour'), 'journaux', [])).toEqual({ ok: true, member: 'journal' });
+    expect(checkAnswer(fam('jardin'), 'jardine', ['jardiner'])).toMatchObject({ ok: false, reason: 'deja' });
+  });
+
+  it('une forme conjuguée du mot de départ reste le mot de départ', () => {
+    expect(checkAnswer(fam('chanter'), 'chante', [])).toMatchObject({ ok: false, reason: 'depart' });
+    expect(checkAnswer(fam('nager'), 'nageons', [])).toMatchObject({ ok: false, reason: 'depart' });
+    expect(checkAnswer(fam('nager'), 'nage', [])).toEqual({ ok: true, member: 'nage' });
+  });
+
+  it('la famille de « bas »', () => {
+    expect(checkAnswer(fam('bas'), 'abaisser', [])).toEqual({ ok: true, member: 'abaisser' });
+    expect(checkAnswer(fam('bas'), 'baisse', [])).toEqual({ ok: true, member: 'baisse' });
+    expect(checkAnswer(fam('bas'), 'là-bas', [])).toEqual({ ok: true, member: 'là-bas' });
+  });
+
   it('un mot de la liste passe avant les variantes du mot de départ', () => {
     expect(checkAnswer(fam('ami'), 'amie', [])).toEqual({ ok: true, member: 'amie' });
     expect(checkAnswer(fam('fort'), 'forte', [])).toEqual({ ok: true, member: 'forte' });
@@ -86,5 +112,12 @@ describe('familles de mots : points et classement', () => {
       played: [{ family: fam('dent'), found: Array.from({ length: words }, (_, i) => fam('dent').members[i]) }],
     });
     expect(ranking([p('A', 30, 2), p('B', 60, 3), p('C', 30, 3)]).map((x) => x.name)).toEqual(['B', 'C', 'A']);
+  });
+});
+
+describe('familles de mots : durée', () => {
+  it('3 minutes par défaut, parmi les durées proposées', () => {
+    expect(DURATIONS).toContain(TURN_SECONDS);
+    expect(DURATIONS).toEqual([60, 120, 180, 300]);
   });
 });
