@@ -17,8 +17,10 @@ describe('ligne numérique : lignes', () => {
       expect(l2.end).toBeLessThanOrEqual(1000);
       expect(l2.end - l2.start).toBeGreaterThanOrEqual(40);
       const l3 = makeLine(3, rng);
-      expect(l3.end).toBe(0);
-      expect(l3.start).toBeGreaterThanOrEqual(-1000);
+      expect(l3.start).toBeGreaterThanOrEqual(-10000);
+      expect(l3.end).toBeLessThanOrEqual(10000000);
+      expect(l3.end - l3.start).toBeGreaterThanOrEqual(1000);
+      expect(l3.end - l3.start).toBeLessThanOrEqual(10000);
       const l4 = makeLine(4, rng);
       if (l4.end > 1000) expect(l4.start).toBeGreaterThanOrEqual(0);
       else {
@@ -27,6 +29,12 @@ describe('ligne numérique : lignes', () => {
         expect(l4.start).toBeGreaterThanOrEqual(-1000);
       }
     }
+  });
+
+  it('niveau 3 : la fenêtre se déplace, souvent sous 0, parfois très haut', () => {
+    const starts = Array.from({ length: 400 }, (_, i) => makeLine(3, seeded(i + 1)).start);
+    expect(starts.filter((x) => x < 0).length).toBeGreaterThan(100);
+    expect(starts.some((x) => x >= 1000000)).toBe(true);
   });
 
   it('niveau 4 : les millions ; niveau 5 : seulement des virgules', () => {

@@ -59,6 +59,10 @@ export interface QuizGame<L extends number = 1 | 2 | 3> {
   levels: LevelInfo[];
   /** Jeu sans voix : rien n'est lu, pas de bouton 🔊 (l'adulte dit le mot). */
   silent?: boolean;
+  /** Pas de bouton 🔊 pour réécouter la consigne sur l'écran d'accueil du jeu. */
+  noInstructionsButton?: boolean;
+  /** Consigne non affichée sur l'écran d'accueil du jeu (elle reste lue à voix haute). */
+  hideInstructions?: boolean;
   /** Items par partie (10 par défaut). */
   itemsPerRound?: number;
   /**
@@ -144,8 +148,8 @@ export function quizGame<L extends number = 1 | 2 | 3>(game: QuizGame<L>): GameM
             'div',
             { class: 'quiz-card quiz-intro' },
             h('h1', {}, game.title),
-            h('p', { class: 'quiz-instructions' }, typo(game.instructions)),
-            sayButton('Écouter la consigne', game.instructions),
+            game.hideInstructions ? null : h('p', { class: 'quiz-instructions' }, typo(game.instructions)),
+            game.noInstructionsButton ? null : sayButton('Écouter la consigne', game.instructions),
             h(
               'div',
               { class: 'quiz-levels' },

@@ -105,6 +105,7 @@ function render(shown: Shown[]) {
 export const game: QuizGame<Level> = {
   title: 'Qui, où, quand, quoi ?',
   instructions: 'Lis le texte. Pour chaque question, touche l’image qui va avec. Attention : la réponse n’est pas toujours écrite, il faut parfois la deviner !',
+  hideInstructions: true,
   silent: true,
   itemsPerRound: 5,
   levels: [

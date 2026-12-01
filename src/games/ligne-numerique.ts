@@ -14,7 +14,8 @@
  *
  * Niveau 1 : de 0 à 100, 250, 380… jusqu'à 1 000.
  * Niveau 2 : la ligne ne commence pas à 0 (20 à 1 000, 30 à 90…).
- * Niveau 3 : nombres négatifs, de −1 000 (ou −250, −380…) à 0.
+ * Niveau 3 : une fenêtre décalée (de 1 000 à 10 000 de large) tirée entre −10 000 et
+ *            10 000 000 : une fois sur deux elle touche les négatifs.
  * Niveau 4 : de part et d'autre de 0 (−1 000 à 1 000, −50 à 50, −200 à 800…), et
  *            grands nombres (milliers, centaines de milliers, millions).
  * Niveau 5 : nombres à virgule seulement (dixièmes, centièmes, millièmes, dix-millièmes).
@@ -46,6 +47,9 @@ export const TOLERANCE = 0.05;
 const ENDS_1 = [100, 200, 250, 300, 380, 400, 500, 600, 750, 800, 1000];
 const STARTS_2 = [10, 20, 25, 30, 40, 50, 60, 100, 120, 150, 200, 250, 300, 400, 500];
 const ENDS_2 = [90, 100, 120, 150, 200, 300, 400, 500, 600, 750, 800, 900, 1000];
+/** Niveau 3 : largeurs des fenêtres, et bornes de la plage où elles se déplacent. */
+const WIDTHS_3 = [1000, 2000, 2500, 5000, 10000];
+export const RANGE_3 = [-10000, 10000000] as const;
 const NEG_STARTS_4 = [-1000, -500, -300, -250, -200, -100, -50, -20];
 const POS_ENDS_4 = [20, 50, 100, 200, 250, 500, 800, 1000];
 /** Niveau 4, grands nombres : [début, fin, pas]. */
@@ -87,8 +91,20 @@ export function makeLine(level: Level, rng: () => number): Line {
       const end = pick(rng, ENDS_2.filter((e) => e - start >= 40));
       return { start, end, step: 1 };
     }
-    case 3:
-      return { start: -pick(rng, ENDS_1), end: 0, step: 1 };
+    case 3: {
+      const width = pick(rng, WIDTHS_3);
+      const unit = width / 2;
+      let start: number;
+      if (rng() < 0.5) {
+        // sous 0 (ou à cheval sur 0) : début entre −10 000 et −unit
+        start = -unit * (1 + Math.floor(rng() * (-RANGE_3[0] / unit)));
+      } else {
+        // n'importe où plus haut, jusqu'à 10 000 000 (échelle logarithmique : 300, 45 000, 2 600 000…)
+        const raw = 10 ** (2 + rng() * 5);
+        start = Math.min(RANGE_3[1] - width, Math.round(raw / unit) * unit);
+      }
+      return { start, end: start + width, step: 1 };
+    }
     case 4: {
       // une fois sur trois, une ligne de grands nombres
       if (rng() < 1 / 3) {
@@ -226,12 +242,14 @@ function mark(f: number, cls: string, label?: string): HTMLElement {
 export const game: QuizGame<Level> = {
   title: 'La ligne numérique',
   instructions: 'Touche l’endroit où se trouve le nombre, puis valide.',
+  noInstructionsButton: true,
+  hideInstructions: true,
   levels: [
-    { label: 'Jusqu’à 1 000', description: 'la ligne commence à 0 et finit à 100, 250, 380… jusqu’à 1 000' },
-    { label: 'Sans le 0 au début', description: 'la ligne ne commence pas à 0 (de 20 à 1 000, de 30 à 90…)' },
-    { label: 'Sous zéro', description: 'de −1 000 à 0' },
-    { label: 'Avant et après zéro, millions', description: 'de −1 000 à 1 000, et grands nombres jusqu’au million' },
-    { label: 'Virgules', description: 'dixièmes, centièmes, millièmes, dix-millièmes' },
+    { label: 'De 0 à 1\u00a0000', description: 'la ligne commence à 0 et finit à 100, 250, 380… jusqu’à 1 000' },
+    { label: 'Ligne décalée', description: 'la ligne ne commence pas à 0 (de 20 à 1 000, de 30 à 90…)' },
+    { label: 'Sous 0', description: 'une ligne décalée entre −10 000 et 10 000 000' },
+    { label: 'Autour du\u00a00', description: 'de −1 000 à 1 000, et grands nombres jusqu’au million' },
+    { label: 'Nombres à virgules', description: 'dixièmes, centièmes, millièmes, dix-millièmes' },
     { label: 'Fractions', description: 'demis, tiers, quarts… de 0 à 1, 2 ou 3' },
   ],
   makeItem(level, rng, recent, round) {
