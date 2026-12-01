@@ -1,6 +1,6 @@
 # Réglages du portail (surchargeables par variables d'environnement).
 module Portail
-  NAME = ENV.fetch("PORTAIL_NOM", "Ludortho")
+  NAME = ENV.fetch("PORTAIL_NOM", "RL")
   # Abonnement famille : 6 €/an
   PRICE_CENTS = ENV.fetch("PRIX_CENTIMES", 600).to_i
   STRIPE_PRICE_ID = ENV["STRIPE_PRICE_ID"] # sinon prix créé à la volée (price_data)
