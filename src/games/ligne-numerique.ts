@@ -161,13 +161,13 @@ function mark(f: number, cls: string, label?: string): HTMLElement {
 
 export const game: QuizGame<Level> = {
   title: 'La ligne numérique',
-  instructions: 'Place le nombre sur la ligne : touche l’endroit où il se trouve, puis valide. Pense au milieu et aux quarts pour t’aider.',
+  instructions: 'Touche l’endroit où se trouve le nombre, puis valide.',
   levels: [
-    { label: 'De 0 à 1 000', description: 'la ligne commence à 0 et finit à 100, 250, 380… jusqu’à 1 000' },
-    { label: 'Ligne décalée', description: 'la ligne ne commence pas à 0 (de 20 à 1 000, de 30 à 90…)' },
-    { label: 'Nombres négatifs', description: 'de −1 000 à 0' },
-    { label: 'Autour de 0', description: 'de −1 000 à 1 000' },
-    { label: 'Virgules et grands nombres', description: 'dixièmes, centièmes, millièmes, milliers, millions' },
+    { label: 'Jusqu’à 1 000', description: 'la ligne commence à 0 et finit à 100, 250, 380… jusqu’à 1 000' },
+    { label: 'Sans le 0 au début', description: 'la ligne ne commence pas à 0 (de 20 à 1 000, de 30 à 90…)' },
+    { label: 'Sous zéro', description: 'de −1 000 à 0' },
+    { label: 'Avant et après zéro', description: 'de −1 000 à 1 000' },
+    { label: 'Virgules et millions', description: 'dixièmes, centièmes, millièmes, milliers, millions' },
   ],
   makeItem(level, rng, recent) {
     let line = makeLine(level, rng);

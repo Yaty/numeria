@@ -148,7 +148,6 @@ export function quizGame<L extends number = 1 | 2 | 3>(game: QuizGame<L>): GameM
               { class: 'quiz-levels' },
               game.levels.map((l, i) => {
                 const n = i + 1;
-                const stars = state.bestStars[n] ?? 0;
                 return h(
                   'button',
                   {
@@ -162,7 +161,6 @@ export function quizGame<L extends number = 1 | 2 | 3>(game: QuizGame<L>): GameM
                   },
                   h('strong', {}, `Niveau ${n}`),
                   h('span', {}, l.label),
-                  h('span', { class: 'quiz-stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
                 );
               }),
             ),

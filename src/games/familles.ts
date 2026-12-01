@@ -131,7 +131,7 @@ const game: GameModule = {
         add,
         levels,
         forced === null
-          ? h('button', { class: 'btn ghost', type: 'button', onclick: () => editor(readNames()) }, '✏️ Créer une famille')
+          ? h('button', { class: 'btn ghost', type: 'button', onclick: () => editor(readNames()) }, '✏️ Ajouter une famille')
           : null,
         h(
           'button',
