@@ -35,6 +35,7 @@
           <%= link_to "Mot de passe", mot_de_passe_path %>
           <%= button_to "Se déconnecter", session_path, method: :delete, class: "link-button" %>
         <% else %>
+          <%= link_to "Essayer les jeux sans créer de compte", essai_path %>
           <%= link_to "Se connecter", new_session_path %>
           <%= link_to "Créer un compte", new_inscription_path, class: "btn small primary" %>
         <% end %>

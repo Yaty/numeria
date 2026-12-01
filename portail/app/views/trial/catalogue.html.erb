@@ -1,11 +1,9 @@
-<% content_for :title, "Essayer les jeux" %>
+<% content_for :title, "Mode essai" %>
 <% content_for :main_class, "page kids" %>
 <div class="catalogue-head">
   <span class="avatar big">🦉</span>
-  <h1>Essayez les jeux, sans compte</h1>
-  <%= link_to "Créer un compte", new_inscription_path, class: "btn ghost small" %>
+  <h1>Mode essai</h1>
 </div>
-<p class="muted">Mode essai : la progression reste dans ce navigateur, aucune statistique n’est enregistrée.</p>
 <% @categories.each do |category, games| %>
   <section class="catalogue-section">
     <h2><%= category.emoji %> <%= category.name %></h2>

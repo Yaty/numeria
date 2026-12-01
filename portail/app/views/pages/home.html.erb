@@ -1,30 +1,21 @@
 <% content_for :main_class, "landing" %>
-<section class="hero">
-  <div class="hero-text">
-    <h1>Des jeux d’orthophonie pour progresser à la maison… et en séance.</h1>
-    <p class="lead">Sons, lecture, vocabulaire, compréhension, nombres : <%= Game.all.size %> jeux conçus pour l’orthophonie, avec une voix naturelle et des niveaux qui s’adaptent à l’enfant.</p>
-    <div class="hero-actions">
-      <%= link_to "Abonner ma famille — 6 €/an", new_inscription_path, class: "btn primary big" %>
-      <%= link_to "Je suis orthophoniste", new_inscription_path(pro: 1), class: "btn ghost big" %>
-    </div>
-    <p class="hero-try"><%= link_to "Essayer les jeux sans créer de compte →", essai_path %></p>
-  </div>
-  <div class="hero-art" aria-hidden="true">🦉<span>👂</span><span>📖</span><span>🔢</span></div>
-</section>
 
 <section class="section">
   <h2>Les jeux</h2>
   <div class="category-grid">
     <% @categories.each do |category, games| %>
-      <article class="category-card">
-        <h3><span class="cat-emoji"><%= category.emoji %></span> <%= category.name %></h3>
-        <p class="muted"><%= category.description %></p>
+      <details class="category-card">
+        <summary>
+          <h3><span class="cat-emoji"><%= category.emoji %></span> <%= category.name %></h3>
+          <p class="muted"><%= category.description %></p>
+          <span class="category-more"><%= games.size %> jeux</span>
+        </summary>
         <ul class="game-list">
           <% games.each do |g| %>
             <li><span class="game-emoji"><%= g.emoji %></span> <strong><%= g.title %></strong><br><small><%= g.description %></small></li>
           <% end %>
         </ul>
-      </article>
+      </details>
     <% end %>
   </div>
 </section>
